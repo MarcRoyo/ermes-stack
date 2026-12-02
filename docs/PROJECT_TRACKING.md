@@ -17,6 +17,11 @@
 - DONE - fer que el commandline retorni amb streaming i no fins que s'esperi la frase completa.
 - DONE - pensar un sistema per actualitzar la vector database que tingui sentit. començar a fer-la servir per enrutar cap als correspondents agents.
 - DONE - sembla que l'enrutat a un intent en concret no està funcionant. M'haig d'assegurar que enruta be i el intent funciona be. Començar per el de la hora.
+- DONE - millorar el display de taules perque el header i la barra de moviment lateral no sempre hi siguin.
+- DONE - fer que en el frontend no hi hagi aquest error que cada vegada va mes lent al escriure. arreglar.
+- canviar una categoria en una sola instrucció.
+- seleccionar seleccionant un i diversos record_id's.
+- crear la taula de financial_entities i bank_accounts. permetre afegir dades per la pantalla. 
 - Moure els scripts de intent clasification o al orchestrator o al stack. Crec que es millor moure-ho al stack.
 - migrar el task devices al audioctl, i treure l'script de windows.
 

@@ -203,6 +203,7 @@ services:
     user: "${ERMES_HOST_UID:-1000}:${ERMES_HOST_GID:-1000}"
     environment:
       FINANCIAL_AGENT_URL: ${FINANCIAL_AGENT_URL}
+      MCP_SERVER_URL: ${MCP_SERVER_URL}
       ERMES_ATTACHMENT_ROOT: /attachments
       ERMES_FINANCIAL_DATA_ROOT: /data
       LLAMA_BASE_URL: ${LLAMA_BASE_URL}
@@ -228,7 +229,10 @@ services:
     build:
       context: ../ermes-mcp
       dockerfile: Dockerfile
+    environment:
+      ERMES_FINANCIAL_DATA_ROOT: /financial-data
     volumes:
+      - ${ERMES_DATA_ROOT}/financial-agent/data:/financial-data
       - ${ERMES_DATA_ROOT}/mcp/mcp-delta-data:/home/user/app/delta_data
       - ${ERMES_DATA_ROOT}/config-agent/data:/home/user/app/intent_data:ro
     healthcheck:
@@ -244,7 +248,7 @@ services:
         retries: 15
         start_period: 5s
     ports:
-      - "8182:8182"
+      - "127.0.0.1:8182:8182"
     depends_on:
       standalone:
         condition: service_healthy

@@ -880,10 +880,12 @@ A filtered or analytical accounting question routes to
 `query_journal_entries` on the financial agent. The A2A text part carries the
 original question. The data part identifies the skill. The financial agent
 sends the question and schema to the configured llama server to generate SQL,
-then runs a validated, read-only SELECT against a snapshot of
-`journal_entries` in DuckDB. The model request contains no table rows. Results
-return as Markdown through the existing assistant message events, with up to
-200 rows per response. A month without a year uses the current year in
+then calls MCP's `create_data_selection` to run a validated, read-only SELECT
+against `journal_entries`. The agent fetches the stored rows with
+`get_data_from_selection` and includes the selection ID in the A2A table data
+part. The model request contains no table rows. Results return as Markdown
+through the existing assistant message events, with up to 200 rows per response.
+A month without a year uses the current year in
 `Europe/Madrid` by default.
 
 ## 18. Voice message flow
