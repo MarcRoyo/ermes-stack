@@ -21,6 +21,7 @@
 - DONE - fer que en el frontend no hi hagi aquest error que cada vegada va mes lent al escriure. arreglar.
 - DONE - canviar una categoria en una sola instrucció.
 - quan poses un missatge tarda a respondre
+- "mostram els assentaments contables de la ultima selecció agrupats per categoria" no funciona molt be. Hauriem de enseñar els de un periode.
 - seleccionar diversos record_id's.
 - crear la taula de financial_entities i bank_accounts. permetre afegir dades per la pantalla. 
 - Moure els scripts de intent clasification o al orchestrator o al stack. Crec que es millor moure-ho al stack.
@@ -37,3 +38,4 @@ Algunes frases:
 - canvia l'assentament 01a23536-549e-74fe-90e7-4cd8f8320711 a la categoria Traspas
 - Mostra només els assentaments comptables amb operation_date a partir de l’1 d’octubre de 2026 i anterior a l’1 de novembre de 2026.
 - Categoritza automàticament els assentaments comptables de l’última selecció.
+- mostram els assentaments contables de la ultima selecció agrupats per categoria
