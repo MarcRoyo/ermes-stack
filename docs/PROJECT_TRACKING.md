@@ -21,10 +21,13 @@
 - DONE - fer que en el frontend no hi hagi aquest error que cada vegada va mes lent al escriure. arreglar.
 - DONE - canviar una categoria en una sola instrucció.
 - DONE - selecciona els assentaments contables que no tinguin cap categoria
-- quan poses un missatge tarda a respondre
+- DONE - quan poses un missatge tarda a respondre
 - DONE - "mostram els assentaments contables de la ultima selecció agrupats per categoria" no funciona molt be. Hauriem de enseñar els de un periode.
+- DONE - crear la taula de bank_accounts.
+- crear la taula de cuentas de inversion, similar a la de cuentas corrientes. entiendo tendria que incluir las de indexa capital y las de banc sabadell, santander, etc. 
+- crear la taula de financial_entities. permetre afegir dades per la pantalla. 
 - seleccionar diversos record_id's.
-- crear la taula de financial_entities i bank_accounts. permetre afegir dades per la pantalla. 
+
 - Moure els scripts de intent clasification o al orchestrator o al stack. Crec que es millor moure-ho al stack.
 - migrar el task devices al audioctl, i treure l'script de windows.
 
