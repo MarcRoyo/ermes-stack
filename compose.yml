@@ -225,14 +225,37 @@ services:
     ports:
       - "127.0.0.1:9997:9997"
 
+  telemetry-collector:
+    build:
+      context: ../ermes-telemetry
+    restart: unless-stopped
+    user: "${ERMES_HOST_UID:-1000}:${ERMES_HOST_GID:-1000}"
+    volumes:
+      - type: bind
+        source: ${ERMES_DATA_ROOT}/telemetry
+        target: /var/lib/otelcol
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+      options:
+        max-size: "1m"
+        max-file: "2"
+
   mcp-server:
     build:
       context: ../ermes-mcp
       dockerfile: Dockerfile
+      additional_contexts:
+        financial: ../ermes-agents/agents/financial-agent
     environment:
       ERMES_FINANCIAL_DATA_ROOT: /financial-data
+      ERMES_FINANCIAL_CONFIG_ROOT: /financial-config
+      OTEL_SERVICE_NAME: ermes-mcp
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry-collector:4318/v1/traces
     volumes:
       - ${ERMES_DATA_ROOT}/financial-agent/data:/financial-data
+      - ${ERMES_DATA_ROOT}/config-agent:/financial-config:ro
       - ${ERMES_DATA_ROOT}/mcp/mcp-delta-data:/home/user/app/delta_data
       - ${ERMES_DATA_ROOT}/config-agent/data:/home/user/app/intent_data:ro
     healthcheck:
@@ -250,6 +273,8 @@ services:
     ports:
       - "127.0.0.1:8182:8182"
     depends_on:
+      telemetry-collector:
+        condition: service_started
       standalone:
         condition: service_healthy
 

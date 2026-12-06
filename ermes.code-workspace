@@ -37,6 +37,10 @@
       "path": "../ermes-llamacpp"
     },
     {
+      "name": "telemetry",
+      "path": "../ermes-telemetry"
+    },
+    {
       "name": "data",
       "path": "/home/mroyo/.local/share/ermes"
     }
