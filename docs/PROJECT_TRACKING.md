@@ -24,7 +24,8 @@
 - DONE - quan poses un missatge tarda a respondre
 - DONE - "mostram els assentaments contables de la ultima selecció agrupats per categoria" no funciona molt be. Hauriem de enseñar els de un periode.
 - DONE - crear la taula de bank_accounts.
-- crear la taula de cuentas de inversion, similar a la de cuentas corrientes. entiendo tendria que incluir las de indexa capital y las de banc sabadell, santander, etc. 
+- DONE - crear la taula de cuentas de inversion, similar a la de cuentas corrientes. entiendo tendria que incluir las de indexa capital y las de banc sabadell, santander, etc.
+- permitir modificar las cuentas gestionadas de inversion. Cuando detecte la skill de modificación tendria que detectar cual es y luego exigir los campos obligatorios ofreciendo ayuda. Creo que podemos modificar "financial_entry_new_managed_investment_account.py" por algo como "financial_entry_managed_investment_accounts.py", asi podemos poner alli las inserciones y modificaciones de este tipo de cuentas. 
 - crear la taula de financial_entities. permetre afegir dades per la pantalla. 
 - seleccionar diversos record_id's.
 
