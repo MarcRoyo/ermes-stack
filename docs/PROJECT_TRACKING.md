@@ -43,3 +43,4 @@ Algunes frases:
 - Mostra només els assentaments comptables amb operation_date a partir de l’1 d’octubre de 2026 i anterior a l’1 de novembre de 2026.
 - Categoritza automàticament els assentaments comptables de l’última selecció.
 - mostra els assentaments contables de la ultima selecció agrupats per categoria
+- llista les contes de cartera gestionades que tinc
