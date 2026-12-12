@@ -17,7 +17,6 @@ El diagrama usa los nombres físicos de las tablas y columnas. Las cardinalidade
 ```mermaid
 erDiagram
     intitutions |o--o{ assets : "institution_id"
-    intitutions |o--o{ bank_accounts : "institution_id"
     intitutions |o--o{ liabilities : "institution_id"
     assets |o--o| bank_accounts : "asset_id"
     assets ||--o| investment_accounts : "asset_id"
@@ -33,7 +32,7 @@ erDiagram
     category_rules }o..o{ categories : "then.category_id en rules_json"
 ```
 
-- **Instituciones y cuentas bancarias.** `assets.institution_id` y `bank_accounts.institution_id` apuntan a `intitutions.intitution_id`. La cuenta bancaria se une a su activo por `asset_id`. El alta y la edición sincronizan la institución y la moneda entre ambos registros. El listado hace un `LEFT JOIN` para conservar las cuentas anteriores al vínculo y distingue el alias bancario (`alias`) del alias del activo (`asset_alias`).
+- **Instituciones y cuentas bancarias.** `assets.institution_id` apunta a `intitutions.intitution_id`. La cuenta bancaria se une a su activo por `asset_id`. El alta y la edición sincronizan la moneda entre ambos registros. El listado hace un `LEFT JOIN` para conservar las cuentas anteriores al vínculo y distingue el alias bancario (`bank_alias`) del alias del activo (`alias`). El activo guarda `institution_short_name` a partir de `intitutions.short_name` (máximo 25 caracteres).
 - **Cuentas de inversión.** Cada `investment_accounts` apunta a un activo de tipo `investment_account`. Según `investment_account_type` (`managed` o `brokerage`), la cuenta tiene una única fila en la tabla de su subtipo. Los vínculos de efectivo y liquidación apuntan a `assets.asset_id`. Las carteras gestionadas se listan uniendo subtipo, cuenta de inversión y activo.
 - **Movimientos y saldo.** La relación con la cuenta bancaria usa el IBAN normalizado. Un movimiento importado puede existir sin una cuenta registrada. `bank_accounts.last_journal_entry_balance` copia el saldo del último movimiento identificado para esa cuenta. El orden para decidir cuál es el último usa fecha de operación, fecha valor, fecha de importación e ID del movimiento.
 - **Importación y categorías.** `journal_entries.import_id` identifica el lote que introdujo la fila. `category_id` puede estar vacío y `category_name` conserva el nombre en el movimiento para mostrarlo en las consultas. `categories.parent_id` permite organizar categorías en una jerarquía.
@@ -46,9 +45,9 @@ Los UUID se almacenan como `string`. Las fechas de movimiento son `date` y los t
 | Tabla | Identificador y referencias | Resto de campos |
 | --- | --- | --- |
 | `intitutions` | `intitution_id` | `short_name`, `official_name` |
-| `assets` | `asset_id` (UUIDv7), `institution_id` | `alias`, `description`, `asset_type`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
+| `assets` | `asset_id` (UUIDv7), `institution_id` | `alias`, `description`, `asset_type`, `institution_short_name`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
 | `liabilities` | `liability_id`, `institution_id`, `related_asset_id` | `name`, `liability_type`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
-| `bank_accounts` | `record_id`, `iban`, `asset_id`, `institution_id` | `account_holder`, `bank_name`, `bic`, `currency`, `account_type`, `alias`, `is_active`, `last_journal_entry_balance` |
+| `bank_accounts` | `record_id`, `iban`, `asset_id` | `account_holder`, `bic`, `currency`, `account_type`, `alias`, `is_active`, `last_journal_entry_balance` |
 | `investment_accounts` | `investment_account_id`, `asset_id`, `cash_account_asset_id` | `investment_account_type`, `account_code`, `created_at`, `updated_at` |
 | `managed_investment_accounts` | `managed_investment_account_id`, `investment_account_id` | `risk_profile`, `management_model`, `benchmark`, `current_value`, `total_contributions`, `total_withdrawals`, `total_withholdings`, `time_weighted_return`, `money_weighted_return`, `annualized_volatility`, `valuation_at`, `created_at`, `updated_at` |
 | `brokerage_investment_accounts` | `brokerage_investment_account_id`, `investment_account_id`, `settlement_account_asset_id` | `brokerage_account_code`, `current_market_value`, `cash_balance`, `unrealized_gain_loss`, `realized_gain_loss`, `valuation_at`, `created_at`, `updated_at` |
@@ -65,19 +64,11 @@ Este listado une las cuentas y sus activos mediante el identificador estable y m
 
 ```sql
 SELECT
-    b.record_id,
-    b.iban,
-    b.alias AS bank_alias,
-    b.last_journal_entry_balance,
-    a.asset_id,
-    a.alias AS asset_alias,
-    a.description,
-    i.short_name AS institution
+    b.asset_id, a.alias, a.description, a.asset_type, a.status, a.institution_short_name,
+    b.record_id, b.iban, b.alias AS bank_alias, b.last_journal_entry_balance
 FROM bank_accounts AS b
 LEFT JOIN assets AS a ON a.asset_id = b.asset_id
-LEFT JOIN intitutions AS i
-    ON i.intitution_id = COALESCE(a.institution_id, b.institution_id)
-ORDER BY i.short_name, b.alias;
+ORDER BY a.institution_short_name, b.iban;
 ```
 
 ## Otras tablas Delta de MCP
