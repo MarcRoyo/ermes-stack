@@ -179,3 +179,23 @@ tasks:
     desc: Check disk space usage of Docker build cache
     cmds:
       - df -h /
+
+  clean:buildx:
+    desc: Clean dangling Buildx cache
+    cmds:
+      - docker buildx prune -f
+ 
+  clean:buildx:reclaimable:
+    desc: Show reclaimable Buildx cache
+    cmds:
+      - poetry run python -m tools.buildx_reclaimable
+
+  clean:buildx:all:
+    desc: Remove all unused Buildx cache
+    cmds:
+      - docker buildx prune -a -f
+
+  clean:buildx:limit:
+    desc: Keep Buildx cache below 5 GB
+    cmds:
+      - docker buildx prune --max-used-space 5gb -f
