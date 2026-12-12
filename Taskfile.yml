@@ -174,3 +174,8 @@ tasks:
     desc: Remove all unused Docker build cache
     cmds:
       - docker builder prune -a -f
+  
+  clean:check:
+    desc: Check disk space usage of Docker build cache
+    cmds:
+      - df -h /

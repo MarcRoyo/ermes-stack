@@ -14,26 +14,33 @@ It uses:
 
 The goal of this repository is to provide a single entry point to build, configure, start, stop and inspect the complete Ermes stack.
 
-[Project Tracking](docs/PROJECT_TRACKING.md)
-
 ## Table of contents
 
+- [Documentation](#documentation)
 - [Repository structure](#repository-structure)
-- [Requirements](#requirements)
-- [Prerequisites](#prerequisites)
-- [Install Python dependencies](#install-python-dependencies)
+- [Requirements and prerequisites](#requirements-and-prerequisites)
+  - [Poetry](#poetry)
+  - [Python dependencies](#python-dependencies)
 - [Configuration](#configuration)
 - [Persistent data](#persistent-data)
 - [Services](#services)
 - [Common commands](#common-commands)
-- [Docker Compose wrapper](#docker-compose-wrapper)
-- [Milvus](#milvus)
 - [Development workflow](#development-workflow)
   - [Use the web frontend](#use-the-web-frontend)
   - [Trace WebSocket traffic](#trace-websocket-traffic)
   - [Inspect live voice transcripts](#inspect-live-voice-transcripts)
   - [View logs and stop the stack](#view-logs-and-stop-the-stack)
 - [Local files](#local-files)
+
+## Documentation
+
+Apart from the current README you can find more specific documentation here:
+- [Project Tracking](docs/PROJECT_TRACKING.md)
+- [Delta data model](docs/DELTA_DATA_MODEL.md)
+- [WebSocket implementation](docs/WEBSOCKET_IMPLEMENTATION.md)
+- [WebSocket protocol](docs/WEBSOCKET_PROTOCOL.md)
+- [Docker Compose wrapper](docs/DOCKER_COMPOSE_WRAPPER.md)
+- [Milvus](docs/MILVUS.md)
 
 ## Repository structure
 
@@ -71,7 +78,7 @@ github.com/MarcRoyo/
 └── ermes-mcp/
 ```
 
-## Requirements
+## Requirements and prerequisites
 
 The following tools must be installed:
 
@@ -83,7 +90,7 @@ The following tools must be installed:
 
 The stack is currently intended to run under Linux / WSL2.
 
-## Prerequisites
+### Poetry
 Install poetry
 
 ```bash
@@ -95,7 +102,7 @@ pipx install poetry
 
 ```
 
-## Install Python dependencies
+### Python dependencies
 
 From the repository root:
 
@@ -265,58 +272,6 @@ Possible states include:
 ```
 
 `task status` is informational and does not fail even if one or more services are stopped.
-
-## Docker Compose wrapper
-
-Docker Compose should normally be executed through:
-
-```text
-tools/compose.py
-```
-
-For example:
-
-```bash
-poetry run python -m tools.compose up -d
-```
-
-Task provides the normal user-facing interface, so in most cases use:
-
-```bash
-task up
-```
-
-instead.
-
-The wrapper is responsible for:
-
-- loading `config.yaml`
-- building the Docker Compose environment
-- creating persistent data directories
-- executing Docker Compose
-- providing additional commands such as the simplified service status
-
-## Milvus
-
-The stack currently uses:
-
-```text
-Milvus: 2.6.24
-etcd:   3.5.25
-MinIO:  RELEASE.2024-12-18T13-15-44Z
-```
-
-Milvus runs in standalone mode using Woodpecker as its message queue.
-
-The Milvus services use health checks so dependent Ermes services can wait until Milvus is ready.
-
-For example:
-
-```yaml
-depends_on:
-  standalone:
-    condition: service_healthy
-```
 
 ## Development workflow
 
