@@ -48,7 +48,7 @@ Los UUID se almacenan como `string`. Las fechas de movimiento son `date` y los t
 | `intitutions` | `intitution_id` | `short_name`, `official_name` |
 | `assets` | `asset_id` (UUIDv7), `institution_id` | `alias`, `description`, `asset_type`, `institution_short_name`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
 | `liabilities` | `liability_id`, `institution_id`, `related_asset_id` | `name`, `liability_type`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
-| `financial_goals` | `financial_goal_id` (UUIDv7), `scope_id` | `name`, `goal_type`, `scope_type`, `target_value`, `target_currency`, `target_date`, `comparison_operator`, `warning_tolerance`, `status`, `created_at`, `updated_at` |
+| `financial_goals` | `financial_goal_id` (UUIDv7), `scope_id` | `name`, `description`, `plan`, `goal_type`, `scope_type`, `target_value`, `target_currency`, `target_date`, `comparison_operator`, `warning_tolerance`, `status`, `created_at`, `updated_at` |
 | `bank_accounts` | `bank_account_id`, `iban`, `asset_id` | `account_holder`, `bic`, `currency`, `account_type`, `last_journal_entry_balance` |
 | `investment_accounts` | `investment_account_id`, `asset_id`, `cash_account_asset_id` | `investment_account_type`, `account_code`, `created_at`, `updated_at` |
 | `managed_investment_accounts` | `managed_investment_account_id`, `investment_account_id` | `risk_profile`, `management_model`, `benchmark`, `current_value`, `total_contributions`, `total_withdrawals`, `total_withholdings`, `time_weighted_return`, `money_weighted_return`, `annualized_volatility`, `valuation_at`, `created_at`, `updated_at` |
@@ -63,6 +63,8 @@ La importación registra su estado y sus contadores en `data_imports`. `journal_
 ### Objetivos financieros
 
 La skill `create_financial_goal` solicita confirmación antes de guardar. El estado inicial es `active`.
+El campo opcional `description` describe el resultado deseado. Antes de confirmar se puede indicar la estrategia con «Pla: ...». Se guarda como texto opcional en `plan`. Para compras futuras o metas sin indicador explícito se usa `project`. Se muestran el importe, el plazo y el estado sin atribuir saldos ni ejecutar operaciones.
+
 La skill `list_financial_goals_with_status` distingue el estado guardado (`active`, `completed`, `cancelled`) del resultado de comparar el valor actual con la meta (`gte`, `lte`, `eq`). La consulta no modifica el estado. El margen de aviso es un importe absoluto en la divisa del objetivo.
 
 | Ámbito | Valor de `scope_id` |
