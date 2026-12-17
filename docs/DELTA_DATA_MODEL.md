@@ -48,6 +48,7 @@ Los UUID se almacenan como `string`. Las fechas de movimiento son `date` y los t
 | `intitutions` | `intitution_id` | `short_name`, `official_name` |
 | `assets` | `asset_id` (UUIDv7), `institution_id` | `alias`, `description`, `asset_type`, `institution_short_name`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
 | `liabilities` | `liability_id`, `institution_id`, `related_asset_id` | `name`, `liability_type`, `currency`, `external_code`, `status`, `created_at`, `updated_at` |
+| `budgets` | `budget_id` (UUIDv7) | `name`, `period_start`, `period_end`, `currency`, `expected_income`, `planned_savings`, `status`, `approved_at`, `created_at`, `updated_at` |
 | `financial_goals` | `financial_goal_id` (UUIDv7), `scope_id` | `name`, `description`, `plan`, `goal_type`, `scope_type`, `target_value`, `target_currency`, `target_date`, `comparison_operator`, `warning_tolerance`, `status`, `created_at`, `updated_at` |
 | `bank_accounts` | `bank_account_id`, `iban`, `asset_id` | `account_holder`, `bic`, `currency`, `account_type`, `last_journal_entry_balance` |
 | `investment_accounts` | `investment_account_id`, `asset_id`, `cash_account_asset_id` | `investment_account_type`, `account_code`, `created_at`, `updated_at` |
@@ -59,6 +60,24 @@ Los UUID se almacenan como `string`. Las fechas de movimiento son `date` y los t
 | `category_rules` | `revision` | `schema_version`, `rules_json`, `created_at` |
 
 La importación registra su estado y sus contadores en `data_imports`. `journal_entries.record_fingerprint` sirve para detectar movimientos repetidos. `source_scope` describe el ámbito del lote y puede contener varios números de cuenta.
+
+### Presupuestos por periodo
+
+`list_budgets` ordena por inicio descendente. `create_budget` crea la tabla con la primera escritura confirmada. `edit_budget` identifica el presupuesto por UUIDv7 o nombre único y conserva los campos omitidos. Ambas escrituras requieren confirmación.
+
+| Campo | Tipo Delta | Obligatorio | Regla |
+|---|---|---|---|
+| budget_id | STRING | Sí | UUIDv7 generado por el agente |
+| name | STRING | Sí | Nombre con contenido |
+| period_start | DATE | Sí | Inicio incluido |
+| period_end | DATE | Sí | Fin incluido, igual o posterior al inicio |
+| currency | STRING | No | En mayúsculas |
+| expected_income | DECIMAL(20,2) | No | Ingresos previstos |
+| planned_savings | DECIMAL(20,2) | No | Ahorro previsto |
+| status | STRING | Sí | `draft` por defecto, `approved`, `closed` o `cancelled` |
+| approved_at | TIMESTAMP | No | UTC al aprobar. Se conserva al cerrar o cancelar y se borra al volver a borrador |
+| created_at | TIMESTAMP | Sí | UTC al crear |
+| updated_at | TIMESTAMP | Sí | UTC al crear o modificar |
 
 ### Objetivos financieros
 

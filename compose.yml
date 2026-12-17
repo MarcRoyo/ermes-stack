@@ -68,6 +68,8 @@ services:
     build:
       context: ../ermes-orchestrator
       dockerfile: Dockerfile
+      additional_contexts:
+        financial: ../ermes-agents/agents/financial-agent
 
     restart: unless-stopped
 
