@@ -68,8 +68,6 @@ services:
     build:
       context: ../ermes-orchestrator
       dockerfile: Dockerfile
-      additional_contexts:
-        financial: ../ermes-agents/agents/financial-agent
 
     restart: unless-stopped
 
@@ -147,6 +145,7 @@ services:
       context: ../ermes-agents/agents/music-agent
       dockerfile: Dockerfile
     environment:
+      - MUSIC_AGENT_URL=${MUSIC_AGENT_URL}
       - PULSE_SERVER=unix:/tmp/pulse/native
       - SDL_AUDIODRIVER=dummy #pulseaudio
       - XDG_RUNTIME_DIR=/tmp/.xdg_runtime_dir
@@ -176,6 +175,7 @@ services:
       context: ../ermes-agents/agents/config-agent
       dockerfile: Dockerfile
     environment:
+      - CONFIG_AGENT_URL=${CONFIG_AGENT_URL}
       - MCP_SERVER_URL=${MCP_SERVER_URL}
     volumes:
       - ${ERMES_DATA_ROOT}/config-agent/data:/home/user/app/data
