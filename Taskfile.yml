@@ -140,6 +140,11 @@ tasks:
     cmds:
       - powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w ./tools/relay_audio_rtp.ps1)" -Destination "$ERMES_VOICE_RTP_BIND"
 
+  docs:collect:
+    desc: Refresh the documentation portal from sibling Ermes repositories
+    cmds:
+      - poetry run python -B -m tools.collect_docs
+
   stop:docs:
     desc: Stop the documentation preview
     cmds:
