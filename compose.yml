@@ -179,6 +179,7 @@ services:
       - MCP_SERVER_URL=${MCP_SERVER_URL}
     volumes:
       - ${ERMES_DATA_ROOT}/config-agent/data:/home/user/app/data
+      - ${ERMES_DATA_ROOT}/config-agent/domains:/home/user/app/domains:ro
       - ${ERMES_DATA_ROOT}/config-agent/training:/home/user/app/training_data
     healthcheck:
       test:
@@ -252,6 +253,7 @@ services:
         financial: ../ermes-agents/agents/financial-agent
     environment:
       ERMES_FINANCIAL_DATA_ROOT: /financial-data
+      CONFIG_AGENT_URL: ${CONFIG_AGENT_URL}
       ERMES_FINANCIAL_CONFIG_ROOT: /financial-config
       OTEL_SERVICE_NAME: ermes-mcp
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry-collector:4318/v1/traces
