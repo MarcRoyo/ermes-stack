@@ -25,8 +25,10 @@
 - DONE - "mostram els assentaments contables de la ultima selecció agrupats per categoria" no funciona molt be. Hauriem de enseñar els de un periode.
 - DONE - crear la taula de bank_accounts.
 - DONE - crear la taula de cuentas de inversion, similar a la de cuentas corrientes. entiendo tendria que incluir las de indexa capital y las de banc sabadell, santander, etc.
-- permitir modificar las cuentas gestionadas de inversion. Cuando detecte la skill de modificación tendria que detectar cual es y luego exigir los campos obligatorios ofreciendo ayuda. Creo que podemos modificar "financial_entry_new_managed_investment_account.py" por algo como "financial_entry_managed_investment_accounts.py", asi podemos poner alli las inserciones y modificaciones de este tipo de cuentas. 
-- crear la taula de financial_entities. permetre afegir dades per la pantalla. 
+- DONE - permitir modificar las cuentas gestionadas de inversion. Cuando detecte la skill de modificación tendria que detectar cual es y luego exigir los campos obligatorios ofreciendo ayuda. Creo que podemos modificar "financial_entry_new_managed_investment_account.py" por algo como "financial_entry_managed_investment_accounts.py", asi podemos poner alli las inserciones y modificaciones de este tipo de cuentas. 
+- DONE - crear la taula de financial_entities. permetre afegir dades per la pantalla. 
+- finalize the ability to create financial budgets
+- DONE - Add Docker preview and a GitHub Pages workflow for the Zensical portal.
 - seleccionar diversos record_id's.
 
 - Moure els scripts de intent clasification o al orchestrator o al stack. Crec que es millor moure-ho al stack.
@@ -45,3 +47,18 @@ Algunes frases:
 - Categoritza automàticament els assentaments comptables de l’última selecció.
 - mostra els assentaments contables de la ultima selecció agrupats per categoria
 - llista les contes de cartera gestionades que tinc
+
+### Next phase - Collect project documentation for ermes-docs
+- [ ] Inventory tracked Markdown and assets in each repository. Record source paths and revisions, and review content for public release.
+- [ ] ermes-stack: collect setup, Compose, Milvus and WebSocket guides. Exclude internal project tracking.
+- [ ] ermes-backend: collect API and configuration instructions from README.md.
+- [ ] ermes-frontend: collect development and desktop setup from README.md.
+- [ ] ermes-cli: collect installation and command examples from README.md.
+- [ ] ermes-orchestrator: collect routing and service setup from README.md.
+- [ ] ermes-mcp: collect server setup and tool documentation from README.md.
+- [ ] ermes-agents: collect README.md and financial-agent category rules.
+- [ ] ermes-llamacpp: collect model configuration from README.md.
+- [ ] ermes-tts: review README.md and services/tts/*.md for voice setup.
+- [ ] ermes-telemetry: author a README with setup and usage before importing it.
+- [ ] ermes-docs: document contributor steps and automate repeatable imports into docs/<repository>/ with source attribution, relative links and assets.
+- [ ] Check navigation, search, images and links in Docker and under /ermes-docs/ on Pages.

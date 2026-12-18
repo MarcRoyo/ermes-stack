@@ -5,6 +5,10 @@
       "path": "."
     },
     {
+      "name": "docs",
+      "path": "../ermes-docs"
+    },
+    {
       "name": "backend",
       "path": "../ermes-backend"
     },

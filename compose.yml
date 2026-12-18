@@ -1,4 +1,14 @@
 services:
+  docs:
+    profiles: [docs]
+    build:
+      context: ../ermes-docs
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - ../ermes-docs/docs:/portal/docs:ro
+      - ../ermes-docs/zensical.toml:/portal/zensical.toml:ro
+
   frontend:
     build:
       context: ../ermes-frontend
