@@ -113,8 +113,6 @@ services:
         condition: service_healthy
       music-agent:
         condition: service_healthy
-      config-agent:
-        condition: service_healthy
       financial-agent:
         condition: service_healthy
         
@@ -251,9 +249,10 @@ services:
       dockerfile: Dockerfile
       additional_contexts:
         financial: ../ermes-agents/agents/financial-agent
+        config: ../ermes-agents/agents/config-agent
     environment:
       ERMES_FINANCIAL_DATA_ROOT: /financial-data
-      CONFIG_AGENT_URL: ${CONFIG_AGENT_URL}
+      ERMES_DOMAINS_DIR: /financial-config/domains
       ERMES_FINANCIAL_CONFIG_ROOT: /financial-config
       OTEL_SERVICE_NAME: ermes-mcp
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry-collector:4318/v1/traces
