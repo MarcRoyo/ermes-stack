@@ -225,12 +225,23 @@ Open [Phoenix](http://127.0.0.1:6006) once the service starts. The full
 `task up` also starts Phoenix. The collector forwards new traces when it
 is running. Recreating Phoenix preserves data in `${ERMES_DATA_ROOT}/evaluation`.
 
+Use `task build:telemetry` and `task up:telemetry` for the collector alone.
+The Compose service is `telemetry`. The old DNS alias `telemetry-collector`
+keeps existing clients working during migration. Stop the old container
+before starting its replacement so only one collector writes the JSONL file.
+The UI proxy configuration lives in `../ermes-evaluation/phoenix.conf`.
+
 In Phoenix, select **ermes-orchestrator → Sessions** and open a conversation.
 Each new turn has a `conversation.turn` root with the message and final reply.
 Expand `intent.classification` to compare `milvus.search` evidence with
 `llm.intent_fallback` when needed. Expand `routing.plan` to inspect the model
 decision and selected skill. A resumed task can skip both stages.
 Earlier spans cannot be regrouped automatically.
+
+Open `intent.classification → intent.normalize` to compare the original input
+with the classifier input. Each canonical UUID becomes `<uuid>`. The
+`milvus.search` input and any classification fallback use that copy.
+The planner and final agent still receive the original identifiers.
 
 The local stack enables `ERMES_TRACE_CONVERSATIONS` on the orchestrator.
 Inputs, financial data, prompts and replies are stored in plaintext in Phoenix
