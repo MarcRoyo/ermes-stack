@@ -209,7 +209,21 @@ config-agent -> standalone:19530
 task build
 ```
 
-This builds the local Docker images used by Ermes.
+Task asks for confirmation before building all services, including AudioServer,
+Phoenix and llama-server. The full build can take a long time. For a single
+service, use `task build:orchestrator` or `task build:evaluation`.
+
+### Run Arize Phoenix on its own
+
+```bash
+task build:evaluation
+task up:evaluation
+task status
+```
+
+Open [Phoenix](http://127.0.0.1:6006) once the service starts. The full
+`task up` also starts Phoenix. The collector forwards new traces when it
+is running. Recreating Phoenix preserves data in `${ERMES_DATA_ROOT}/evaluation`.
 
 ### Start the stack
 

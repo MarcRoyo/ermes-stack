@@ -92,6 +92,7 @@ services:
       TTS_BASE_URL: ${TTS_BASE_URL}
       ERMES_EXECUTION_DB: /execution-state/executions.sqlite3
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry-collector:4318/v1/traces
+      OTEL_RESOURCE_ATTRIBUTES: openinference.project.name=ermes-orchestrator
       ERMES_VOICE_SESSION_ID: ${ERMES_VOICE_SESSION_ID:-}
       ERMES_ATTACHMENT_ROOT: /attachments
 
@@ -240,7 +241,30 @@ services:
     ports:
       - "127.0.0.1:9997:9997"
 
+  evaluation:
+    image: ermes-evaluation:latest
+    pull_policy: never
+    build:
+      context: ../ermes-evaluation
+    restart: unless-stopped
+    user: "${ERMES_HOST_UID:-1000}:${ERMES_HOST_GID:-1000}"
+    environment:
+      PHOENIX_WORKING_DIR: /data
+      PHOENIX_HOST: 0.0.0.0
+      PHOENIX_ENABLE_AUTH: "false"
+      HOME: /data
+    volumes:
+      - type: bind
+        source: ${ERMES_DATA_ROOT}/evaluation
+        target: /data
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:6006:6006"
+
   telemetry-collector:
+    depends_on:
+      - evaluation
     build:
       context: ../ermes-telemetry
     restart: unless-stopped

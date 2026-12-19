@@ -45,6 +45,10 @@
       "path": "../ermes-telemetry"
     },
     {
+      "name": "evaluation",
+      "path": "../ermes-evaluation"
+    },
+    {
       "name": "data",
       "path": "/home/mroyo/.local/share/ermes"
     }

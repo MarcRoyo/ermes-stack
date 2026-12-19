@@ -99,6 +99,7 @@ def init_data(config: dict[str, Any]) -> None:
         data_root / "config-agent" / "training",
         data_root / "mcp" / "mcp-delta-data",
         data_root / "telemetry",
+        data_root / "evaluation",
         data_root / "tts" / "data",
         data_root / "models",
 

@@ -32,6 +32,11 @@ tasks:
     cmds:
       - poetry run python -m tools.windows_task audioserver restart
 
+  up:evaluation:
+    desc: Start or recreate only Arize Phoenix
+    cmds:
+      - poetry run python -m tools.compose up -d --force-recreate --no-deps evaluation
+
   up:orchestrator:
     desc: Start/recreate orchestrator after its dependencies are healthy
     cmds:
@@ -58,6 +63,7 @@ tasks:
 
   build:
     desc: Build all Ermes services
+    prompt: "Build every Ermes service, including the slow llama-server build? For one service, use task build:orchestrator or task build:evaluation instead. Continue?"
     cmds:
       - task: build:audioserver
       - task: prepare:mcp
@@ -67,6 +73,11 @@ tasks:
     desc: Build Windows AudioServer
     cmds:
       - poetry run python -m tools.windows_task audioserver build
+
+  build:evaluation:
+    desc: Build only the Arize Phoenix image
+    cmds:
+      - poetry run python -m tools.compose build evaluation
 
   build:orchestrator:
     desc: Build orchestrator
