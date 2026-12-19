@@ -93,6 +93,8 @@ services:
       ERMES_EXECUTION_DB: /execution-state/executions.sqlite3
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry-collector:4318/v1/traces
       OTEL_RESOURCE_ATTRIBUTES: openinference.project.name=ermes-orchestrator
+      ERMES_TRACE_CONVERSATIONS: "true"
+      OTEL_BSP_MAX_EXPORT_BATCH_SIZE: "8"
       ERMES_VOICE_SESSION_ID: ${ERMES_VOICE_SESSION_ID:-}
       ERMES_ATTACHMENT_ROOT: /attachments
 
@@ -242,6 +244,7 @@ services:
       - "127.0.0.1:9997:9997"
 
   evaluation:
+    networks: [phoenix]
     image: ermes-evaluation:latest
     pull_policy: never
     build:
@@ -252,6 +255,8 @@ services:
       PHOENIX_WORKING_DIR: /data
       PHOENIX_HOST: 0.0.0.0
       PHOENIX_ENABLE_AUTH: "false"
+      PHOENIX_TELEMETRY_ENABLED: "false"
+      PHOENIX_ALLOW_EXTERNAL_RESOURCES: "false"
       HOME: /data
     volumes:
       - type: bind
@@ -259,10 +264,21 @@ services:
         target: /data
         bind:
           create_host_path: false
+
+  # Docker does not publish ports on internal-only networks. Keep Phoenix
+  # isolated and expose just its UI/API through a fixed local upstream.
+  evaluation-ui:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    networks: [default, phoenix]
+    depends_on: [evaluation]
+    volumes:
+      - ./phoenix.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "127.0.0.1:6006:6006"
 
   telemetry-collector:
+    networks: [default, phoenix]
     depends_on:
       - evaluation
     build:
@@ -436,6 +452,8 @@ services:
       start_period: 120s
 
 networks:
+  phoenix:
+    internal: true
   default:
     name: ermes
 

@@ -225,6 +225,26 @@ Open [Phoenix](http://127.0.0.1:6006) once the service starts. The full
 `task up` also starts Phoenix. The collector forwards new traces when it
 is running. Recreating Phoenix preserves data in `${ERMES_DATA_ROOT}/evaluation`.
 
+In Phoenix, select **ermes-orchestrator → Sessions** and open a conversation.
+Each new turn has a `conversation.turn` root with the message and final reply.
+Expand `intent.classification` to compare `milvus.search` evidence with
+`llm.intent_fallback` when needed. Expand `routing.plan` to inspect the model
+decision and selected skill. A resumed task can skip both stages.
+Earlier spans cannot be regrouped automatically.
+
+The local stack enables `ERMES_TRACE_CONVERSATIONS` on the orchestrator.
+Inputs, financial data, prompts and replies are stored in plaintext in Phoenix
+and in rotating files under `${ERMES_DATA_ROOT}/telemetry`. To stop collecting
+content, set the flag to `"false"` in Compose and recreate the orchestrator.
+This does not delete prior traces. Protect both directories and their backups.
+
+Phoenix has no internet route. Its own telemetry and external resources are
+disabled. The collector sends OTLP directly to Phoenix on an internal network.
+The `evaluation-ui` proxy publishes the unauthenticated UI and API on
+`127.0.0.1:6006`. Keep that binding local. `task up:evaluation` starts both
+Phoenix and its proxy. Recreate the collector when upgrading from a stack
+without the internal network.
+
 ### Start the stack
 
 ```bash

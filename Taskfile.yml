@@ -35,7 +35,7 @@ tasks:
   up:evaluation:
     desc: Start or recreate only Arize Phoenix
     cmds:
-      - poetry run python -m tools.compose up -d --force-recreate --no-deps evaluation
+      - poetry run python -m tools.compose up -d --force-recreate --no-deps evaluation evaluation-ui
 
   up:orchestrator:
     desc: Start/recreate orchestrator after its dependencies are healthy
