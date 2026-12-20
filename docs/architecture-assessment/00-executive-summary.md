@@ -2,6 +2,8 @@
 
 **Evidence key** — O = `ermes-orchestrator/ermes_orchestrator/`, R = O + `agents/RouterAgent/`, F = `ermes-agents/agents/financial-agent/`, M = `ermes-mcp/`, B = `ermes-backend/ermes_backend/`, S = `ermes-stack/`, T = `ermes-telemetry/`. File references use working-tree line numbers. Unqualified code findings are **IMPLEMENTED** by static inspection. **CONFIGURED** means declared settings, **PARTIAL** indicates a boundary, **NOT IMPLEMENTED** means absent in this scope, **DOCUMENTED** means prose only and **UNKNOWN** means insufficient evidence. Examples are synthetic, never production captures.
 
+> **Subsequent implementation** — See the [selection responsibility update](ERMES_ARCHITECTURE_CONTEXT.md#implementation-update--selection-responsibility) for the current five-result history, agent-owned resolution, payloads and truncation policy. The assessment below records the earlier baseline.
+
 **Snapshot 20 December 2026** — Assessment only. The crucial distinction is between a conversational reference, a saved set of rows and a workflow. Each has a different owner and recovery behavior.
 
 * The Python orchestrator routes a new turn through intent retrieval, optional classification by a language model and a constrained one-skill plan. An active A2A task can bypass both classifiers and planning. There is no general multi-step plan interpreter in this path (R/RouterAgent.py:690–773,1041–1235).

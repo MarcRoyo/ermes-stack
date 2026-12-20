@@ -4,6 +4,59 @@
 
 **Evidence key** — O = `ermes-orchestrator/ermes_orchestrator/`, R = O + `agents/RouterAgent/`, F = `ermes-agents/agents/financial-agent/`, M = `ermes-mcp/`, B = `ermes-backend/ermes_backend/`, S = `ermes-stack/`, T = `ermes-telemetry/`. File references use working-tree line numbers. Unqualified code findings are **IMPLEMENTED** by static inspection. **CONFIGURED** means declared settings, **PARTIAL** indicates a boundary, **NOT IMPLEMENTED** means absent in this scope, **DOCUMENTED** means prose only and **UNKNOWN** means insufficient evidence. Examples are synthetic, never production captures.
 
+## Implementation update · Selection responsibility
+
+This update supersedes the selection behavior described in the dated baseline below. The baseline preserves its original source revisions, test counts and measurements. This update describes the subsequent workspace implementation, with no deployment implied.
+
+### Current boundaries
+
+| Component | Owns | Evidence |
+|---|---|---|
+| Planner | One agent and skill plus public arguments. No result rows, handles or selection decision. A legacy top-level boolean is discarded before validation. | R/graphs.py, R/prompts.py, R/skill_manager.py plan_schema, R/RouterAgent.py _plan_route |
+| Orchestrator | Retains the five most recent distinct handles per user, session, domain and agent in memory, newest first. Only validated tables with an ID enter history. No history for sessionless turns. Supplies references to skills tagged accepts:recent-results. | R/graphs.py ConversationExecutionState.remember, R/RouterAgent.py read_reply and execute_plan |
+| Financial agent | Resolves the final journal operation locally after grouping and explicit entry safeguards. Uses producer skill and MCP result kind. Missing, ambiguous, expired or incompatible references require clarification. | F/selection_resolver.py resolve, F/FinancialAgent.py FinancialAgentExecutor.execute |
+| MCP | Returns result_kind and source_truncated with existing dataset metadata. Validates snapshots and writes. The existing per-registry capacity, row limit, table version and duplicate-row checks still apply. | M/financial_datasets.py DatasetRegistry.create and journal_selection_for_update |
+
+### Example wire changes
+
+For “Agrupa l'última selecció per categoria”, the previous and current plan shapes respectively are
+
+```json
+{"agent":"financial","skill":"journal_category_distribution","arguments":{},"use_selection":true}
+```
+
+```json
+{"agent":"financial","skill":"journal_category_distribution","arguments":{}}
+```
+
+The previous and current A2A DataPart contents respectively are
+
+```json
+{"skill":"journal_category_distribution","selection_id":"00000000-0000-4000-8000-000000000001"}
+```
+
+```json
+{"skill":"journal_category_distribution","recent_results":[{"handle":"00000000-0000-4000-8000-000000000001","skill":"query_journal_entries","result_kind":"journal_rows","truncated":false}]}
+```
+
+The TextPart, message identity and task conventions are unchanged. Only the server can supply recent_results. The financial agent maps a resolved handle to the existing selection_id MCP argument. A legacy bound ID is accepted only when recent_results is absent. Other agent skills receive no additional field unless they opt in. No data rows enter this context.
+
+### Resolution and safety
+
+* A new report with a fresh date range uses its own query. Explicit selection words combined with recognized period bounds require clarification. Recognition is rule-based and language coverage is finite.
+* An explicit latest reference, a pronoun such as “Agrupa'ls” or a bulk operation considers only the newest handle. A bank or aggregate table causes clarification. “Agrupa els assentaments anteriors per categoria” can search back for the newest compatible journal rows. Explicitly named or ordinal history is unsupported. Rejected handles are never recreated or retried with another result.
+* The registry retains at most 200 visible rows. Source snapshots retain complete rows for those positions. Reports over partial sources carry a warning in the text and table title even if the summary fits. Both layers reject bulk writes on truncated sources. An explicit SQL LIMIT can define a smaller complete result.
+* Aggregated and derived tables now keep their own handle with result_kind table. They cannot be treated as journal_rows. A scoped filter can run over a source snapshot, but arbitrary chained filtering of its derived output is unsupported. A subsequent explicit latest request cannot silently reuse the original source.
+* Agent spans selection.resolve and selection.validate provide timing, strategy, outcome and candidate counts without message or financial content. Additional MCP and LLM calls for resolution are both zero. A successful scoped query still calls create_data_selection and get_data_from_selection. A bulk write calls its existing tool once. No process-wide list is used.
+
+### Rollout and evidence
+
+Deploy MCP first for authoritative metadata and truncation checks, then the financial agent, then the orchestrator to refresh discovery. Recreate selections after restarts. Earlier agent cards lack the new opt-in tag. No database or protocol migration is needed. The owner/session boundary still depends on the existing authenticated principal or local identity. Handles alone provide no new authentication.
+
+Regression coverage includes ermes-orchestrator/tests/test_router_planning.py, tests/test_selection_integration.py, F/test_selection_resolution.py and M/tests/test_selection_snapshots.py. The integration uses a real in-process A2A server and synthetic MCP responses. Isolated Delta tests cover retention, derived compatibility, truncation and stale versions. Live model intent accuracy remains unverified.
+
+---
+
 ## 00 · Executive summary
 
 **Snapshot 20 December 2026** — Assessment only. The crucial distinction is between a conversational reference, a saved set of rows and a workflow. Each has a different owner and recovery behavior.
