@@ -29,6 +29,16 @@
 - DONE - crear la taula de financial_entities. permetre afegir dades per la pantalla. 
 - finalize the ability to create financial budgets
 - DONE - Add Docker preview and a GitHub Pages workflow for the Zensical portal.
+
+Improvement	Expected benefit
+Dynamic example selection	Implemented ✅
+Better metadata and exclusions	Implemented ✅
+Verbatim argument validation	Implemented ✅
+Semantic skill retrieval	Smaller planner prompts
+Top-K candidate selection	Faster inference
+Confidence-based clarification	Fewer incorrect executions
+Phoenix evaluation datasets	Measurable routing accuracy
+
 - seleccionar diversos record_id's.
 
 - Moure els scripts de intent clasification o al orchestrator o al stack. Crec que es millor moure-ho al stack.
