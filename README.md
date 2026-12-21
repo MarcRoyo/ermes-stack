@@ -421,9 +421,11 @@ task evaluation:dataset:sync DATASET=financial-read-only-v1 DRY_RUN=true
 task evaluation:dataset:sync DATASET=financial-read-only-v1
 ```
 
-Only after following the sibling README's isolated read-only environment instructions, run the following against that approved test backend. Never point benchmark traffic at production. Use the experiment ID printed by Phoenix for reporting.
+For local production, deploy the orchestrator with the [evaluation guard](../ermes-evaluation/README.md#safety-prerequisite) first. The runner restricts production to the reviewed dataset and one request at a time. Production chat history and telemetry can retain financial replies. Use the experiment ID printed by Phoenix for reporting.
 
 ```bash
+export ERMES_BENCHMARK_ENV=production-read-only
+export ERMES_WS_URL=ws://127.0.0.1:8091/v1/ws
 task evaluation:run DATASET=financial-read-only-v1 EXPERIMENT=baseline-v1 REPETITIONS=3 CONCURRENCY=1 WARMUP=1 TIMEOUT=150
 task evaluation:experiment:list DATASET=financial-read-only-v1
 task evaluation:report EXPERIMENT='<Phoenix experiment ID>'
