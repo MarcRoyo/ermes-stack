@@ -407,3 +407,26 @@ config.yaml
 Persistent service data should also live outside the repository, under `ERMES_DATA_ROOT`.
 
 This keeps source code and runtime data separated.
+
+## Phoenix evaluation tasks
+
+The optional sibling [ermes-evaluation](../ermes-evaluation/README.md) Taskfile runs in its own checkout. Install its Poetry environment there first. Existing build:evaluation and up:evaluation remain independent. No benchmark task starts services.
+
+```bash
+task evaluation:test
+task evaluation:dataset:list
+task evaluation:dataset:validate
+task evaluation:dataset:list REMOTE=true
+task evaluation:dataset:sync DATASET=financial-read-only-v1 DRY_RUN=true
+task evaluation:dataset:sync DATASET=financial-read-only-v1
+```
+
+Only after following the sibling README's isolated read-only environment instructions, run the following against that approved test backend. Never point benchmark traffic at production. Use the experiment ID printed by Phoenix for reporting.
+
+```bash
+task evaluation:run DATASET=financial-read-only-v1 EXPERIMENT=baseline-v1 REPETITIONS=3 CONCURRENCY=1 WARMUP=1 TIMEOUT=150
+task evaluation:experiment:list DATASET=financial-read-only-v1
+task evaluation:report EXPERIMENT='<Phoenix experiment ID>'
+```
+
+Set DATASET_VERSION to pin repeat runs to a Phoenix version with matching Git definitions. Reports default to ermes-evaluation/reports. Open the Phoenix experiment link to compare runs.

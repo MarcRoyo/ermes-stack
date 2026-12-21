@@ -2,7 +2,18 @@
 
 version: '3'
 
+includes:
+  evaluation:
+    taskfile: ../ermes-evaluation/Taskfile.yml
+    dir: ../ermes-evaluation
+    optional: true
+
 tasks:
+  "evaluation:*":
+    internal: false
+    cmds:
+      - echo "Missing ../ermes-evaluation/Taskfile.yml or unknown evaluation task" >&2 && exit 1
+
   init:data:
     desc: Initialize Ermes data directories
     cmds:
