@@ -8,9 +8,7 @@ It uses:
 - Task
 - Poetry
 - Python tooling for configuration and Docker Compose execution
-- Milvus standalone
-- etcd
-- MinIO
+- Optional Milvus standalone, etcd and MinIO via the `semantic-tools` profile
 
 The goal of this repository is to provide a single entry point to build, configure, start, stop and inspect the complete Ermes stack.
 
@@ -200,6 +198,20 @@ standalone -> etcd:2379
 standalone -> minio:9000
 config-agent -> standalone:19530
 ```
+
+## Optional services and headless evaluation
+
+Normal `task up` and `task run` omit the semantic-tools profile. Existing running
+containers stay running until explicitly stopped. Use `task semantic:up` before
+legacy indexing, training, collection administration or subject lookup.
+Check `task semantic:status` and run `task semantic:stop` after clients finish.
+These tasks reuse local images and preserve data. Stop optional services before
+a full stack teardown so their network is no longer in use.
+
+Use `task evaluation:prepare` only during an exclusive window with no queued
+jobs or external clients. Finish with `task evaluation:restore`, including
+after an interrupted run. Neither command starts an experiment.
+See the [headless runbook and measurements](docs/headless-evaluation.md).
 
 ## Common commands
 

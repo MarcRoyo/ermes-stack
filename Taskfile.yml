@@ -292,3 +292,28 @@ tasks:
     desc: Collect a read-only host and container snapshot
     cmds:
       - poetry run python -B -m tools.resources report
+
+  semantic:up:
+    desc: Start local semantic storage and wait for Milvus health
+    cmds:
+      - poetry run python -B -m tools.optional up
+
+  semantic:stop:
+    desc: Stop Milvus before its storage
+    cmds:
+      - poetry run python -B -m tools.optional stop
+
+  semantic:status:
+    desc: List optional semantic containers and health
+    cmds:
+      - poetry run python -B -m tools.optional status
+
+  evaluation:prepare:
+    desc: Record and stop optional services for an exclusive headless window
+    cmds:
+      - poetry run python -B -m tools.optional prepare
+
+  evaluation:restore:
+    desc: Restore previously running optional containers
+    cmds:
+      - poetry run python -B -m tools.optional restore
