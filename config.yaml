@@ -36,3 +36,6 @@ windows:
   services:
     audioserver:
       task_dir: 'C:\root\code\go\src\github.com\MarcRoyo\ermes-audioserver'
+
+    maintenance:
+      task_dir: 'C:\root\code\go\src\github.com\MarcRoyo\ermes-maintenance-windows-tools'

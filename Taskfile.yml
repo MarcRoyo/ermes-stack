@@ -262,3 +262,33 @@ tasks:
     desc: Keep Buildx cache below 5 GB
     cmds:
       - docker buildx prune --max-used-space 5gb -f
+
+  memory:windows:
+    desc: Show Windows RAM, commit, pagefile and GPU clients
+    cmds:
+      - poetry run python -B -m tools.windows_task maintenance memory
+
+  memory:wsl:
+    desc: Show WSL memory and largest resident processes
+    cmds:
+      - poetry run python -B -m tools.resources wsl
+
+  memory:docker:
+    desc: Rank running containers by memory and show cgroup counters
+    cmds:
+      - poetry run python -B -m tools.resources docker
+
+  memory:gpu:
+    desc: Show NVIDIA memory and visible compute clients
+    cmds:
+      - poetry run python -B -m tools.resources gpu
+
+  memory:pressure:
+    desc: Watch WSL swap, faults and pressure every second for one minute
+    cmds:
+      - poetry run python -B -m tools.resources pressure
+
+  memory:report:
+    desc: Collect a read-only host and container snapshot
+    cmds:
+      - poetry run python -B -m tools.resources report
