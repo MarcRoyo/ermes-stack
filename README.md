@@ -452,6 +452,16 @@ For local production, deploy the orchestrator with the [evaluation guard](../erm
 export ERMES_BENCHMARK_ENV=production-read-only
 export ERMES_WS_URL=ws://127.0.0.1:8091/v1/ws
 task evaluation:run DATASET=financial-read-only-v1 EXPERIMENT=baseline-v1 REPETITIONS=3 CONCURRENCY=1 WARMUP=1 TIMEOUT=150
+
+task evaluation:experiment:run \
+  DATASET=financial-read-only-v1 \
+  DATASET_VERSION=RGF0YXNldFZlcnNpb246MQ== \
+  EXPERIMENT=unified-lexical-v1-baseline \
+  CONCURRENCY=1 \
+  REPETITIONS=1 \
+  WARMUP=0 \
+  TIMEOUT=150
+
 task evaluation:experiment:list DATASET=financial-read-only-v1
 task evaluation:report EXPERIMENT='<Phoenix experiment ID>'
 ```
