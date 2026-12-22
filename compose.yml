@@ -45,11 +45,16 @@ services:
 
     environment:
       ERMES_DATA_ROOT: /data
+      ERMES_LOGIN_USER: ${ERMES_LOGIN_USER:-ermes}
+      ERMES_PASSWORD_FILE: /run/ermes/password
+      ERMES_BRIDGE_FILE: /run/ermes/bridge
       ERMES_ORCHESTRATOR_URL: http://orchestrator:8090
       ERMES_ORCHESTRATOR_WS_URL: ws://orchestrator:8090/v1/ws
       ERMES_ALLOWED_ORIGINS: http://localhost:5173
 
     volumes:
+      - ${ERMES_DATA_ROOT}/auth/password:/run/ermes/password:ro
+      - ${ERMES_DATA_ROOT}/auth/bridge:/run/ermes/bridge:ro
       - ${ERMES_DATA_ROOT}/backend/filestorage:/data/backend/filestorage
 
     ports:
@@ -90,6 +95,8 @@ services:
       FINANCIAL_AGENT_URL: ${FINANCIAL_AGENT_URL}
       LLAMA_BASE_URL: ${LLAMA_BASE_URL}
       TTS_BASE_URL: ${TTS_BASE_URL}
+      ERMES_LOGIN_USER: ${ERMES_LOGIN_USER:-ermes}
+      ERMES_BRIDGE_FILE: /run/ermes/bridge
       ERMES_EXECUTION_DB: /execution-state/executions.sqlite3
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry:4318/v1/traces
       OTEL_RESOURCE_ATTRIBUTES: openinference.project.name=ermes-orchestrator
@@ -99,6 +106,7 @@ services:
       ERMES_ATTACHMENT_ROOT: /attachments
 
     volumes:
+      - ${ERMES_DATA_ROOT}/auth/bridge:/run/ermes/bridge:ro
       - ${ERMES_DATA_ROOT}/orchestrator:/execution-state
       - ${ERMES_DATA_ROOT}/backend/filestorage:/attachments:ro
 

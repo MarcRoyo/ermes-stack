@@ -1,4 +1,5 @@
 import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -70,6 +71,18 @@ def build_environment(config: dict[str, Any]) -> dict[str, str]:
 #     return Path(data_root).expanduser().resolve()
 
 
+def init_auth(data_root: Path) -> None:
+    directory = data_root / "auth"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    for name, size in (("password", 12), ("bridge", 32)):
+        try:
+            fd = os.open(directory / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            continue
+        with os.fdopen(fd, "w") as stream:
+            stream.write(secrets.token_urlsafe(size) + "\n")
+
+
 def init_data(config: dict[str, Any]) -> None:
     config_env = get_config_env(config)
 
@@ -115,6 +128,7 @@ def init_data(config: dict[str, Any]) -> None:
     for directory in directories:
         directory.mkdir(parents=True, exist_ok=True)
 
+    init_auth(data_root)
     print(f"Ermes data root: {data_root}")
     print(f"Milvus volume root: {milvus_root}")
 
