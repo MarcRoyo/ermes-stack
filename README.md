@@ -233,15 +233,28 @@ The UI proxy configuration lives in `../ermes-evaluation/phoenix.conf`.
 
 In Phoenix, select **ermes-orchestrator → Sessions** and open a conversation.
 Each new turn has a `conversation.turn` root with the message and final reply.
-Expand `intent.classification` to compare `milvus.search` evidence with
-`llm.intent_fallback` when needed. Expand `routing.plan` to inspect the model
-decision and selected skill. A resumed task can skip both stages.
-Earlier spans cannot be regrouped automatically.
+Inspect `continuation.resolve`. A resumed A2A task skips retrieval and planning.
+For new requests inspect `retrieval.lexical`, its domain and selection children,
+then `routing.plan`, `llm.routing_plan`, `plan.validate` and `a2a.send`.
+The standard flow has no Milvus lookup or LLM intent fallback. Historical traces
+keep their original names. Config Agent and MCP only need Milvus when explicitly
+using legacy indexing or classifier functions. Their startup no longer waits
+for it. Existing services, volumes and stored models remain in place.
 
-Open `intent.classification → intent.normalize` to compare the original input
-with the classifier input. Each canonical UUID becomes `<uuid>`. The
-`milvus.search` input and any classification fallback use that copy.
-The planner and final agent still receive the original identifiers.
+After deployment approval, build the changed services from this checkout.
+Recreate providers and MCP first. Wait for healthy agent cards before replacing
+the orchestrator so its discovery cache includes all three providers.
+
+```bash
+poetry run python -m tools.compose build mcp-server config-agent music-agent financial-agent orchestrator
+poetry run python -m tools.compose up -d --no-deps --wait mcp-server config-agent music-agent financial-agent
+poetry run python -m tools.compose up -d --no-deps --wait orchestrator
+task evaluation:candidate:eval DATASET=financial-read-only-v1
+```
+
+Verify 27 registered skills on a new turn with the current cards. The offline
+command reads sibling source. Check the deployed count independently in Phoenix.
+The previous Planner limit and compact variables have been retired.
 
 The local stack enables `ERMES_TRACE_CONVERSATIONS` on the orchestrator.
 Inputs, financial data, prompts and replies are stored in plaintext in Phoenix

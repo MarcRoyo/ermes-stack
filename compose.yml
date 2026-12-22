@@ -83,8 +83,6 @@ services:
 
     environment:
       AGENT_CARD_URL: ${AGENT_CARD_URL}
-      ERMES_PLANNER_LIMIT: ${ERMES_PLANNER_LIMIT:-unlimited}
-      ERMES_PLANNER_COMPACT: ${ERMES_PLANNER_COMPACT:-false}
       GRPC_ENDPOINT: ${GRPC_ENDPOINT:-}
       MCP_SERVER_URL: ${MCP_SERVER_URL}
       MUSIC_AGENT_URL: ${MUSIC_AGENT_URL}
@@ -211,9 +209,6 @@ services:
       start_period: 5s
     ports:
       - "9998:9998"
-    depends_on:
-      standalone:
-        condition: service_healthy
 
   financial-agent:
     build:
@@ -337,8 +332,6 @@ services:
     depends_on:
       telemetry:
         condition: service_started
-      standalone:
-        condition: service_healthy
 
   etcd:
     container_name: milvus-etcd
