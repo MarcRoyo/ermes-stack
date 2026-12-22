@@ -9,6 +9,32 @@ includes:
     optional: true
 
 tasks:
+  llama:recreate:
+    desc: Recreate only llama-server with its local image and wait for readiness
+    cmds:
+      - poetry run python -m tools.llama recreate
+
+  llama:restart:
+    desc: Restart llama-server without applying configuration changes
+    cmds:
+      - poetry run python -m tools.compose restart --no-deps llama-server
+
+  llama:status:
+    desc: Show llama-server status and image
+    cmds:
+      - poetry run python -m tools.compose ps -a llama-server
+      - poetry run python -m tools.compose images llama-server
+
+  llama:logs:
+    desc: Show the last 80 llama-server log lines
+    cmds:
+      - poetry run python -m tools.compose logs --timestamps --tail=80 llama-server
+
+  llama:memory:
+    desc: Sample llama-server and host resources
+    cmds:
+      - poetry run python -m tools.llama memory
+
   "evaluation:*":
     internal: false
     cmds:

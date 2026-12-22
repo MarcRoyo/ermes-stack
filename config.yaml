@@ -4,6 +4,15 @@ env:
 
   LLAMA_MODEL_FILE: gemma-3-4b-it/gemma-3-4b-it-Q4_K_M.gguf
   LLAMA_MMPROJ_FILE: gemma-3-4b-it/mmproj-model-f16.gguf
+  # Empty projector path or empty embeddings switch disables that capability.
+  LLAMA_EMBEDDINGS: "1"
+  # Empty runtime overrides retain binary defaults. Use "0" to disable RAM cache.
+  LLAMA_CACHE_RAM: "0"
+  LLAMA_PARALLEL: ""
+  LLAMA_BATCH_SIZE: ""
+  LLAMA_UBATCH_SIZE: ""
+  LLAMA_CACHE_TYPE_K: ""
+  LLAMA_CACHE_TYPE_V: ""
   LLAMA_GPU_LAYERS: "auto"
   LLAMA_CONTEXT_SIZE: "8192"
 

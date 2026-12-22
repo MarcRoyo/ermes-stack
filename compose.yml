@@ -413,23 +413,19 @@ services:
       - "8081:8081"
     volumes:
       - ${ERMES_DATA_ROOT}/models:/models:ro
-    command:
-      - -m
-      - /models/${LLAMA_MODEL_FILE}
-      - --mmproj
-      - /models/${LLAMA_MMPROJ_FILE}
-      - --n-gpu-layers
-      - ${LLAMA_GPU_LAYERS}
-      - --ctx-size
-      - ${LLAMA_CONTEXT_SIZE:-8192}
-      - --jinja
-      - --embeddings
-      - --pooling
-      - cls
-      - --host
-      - "0.0.0.0"
-      - --port
-      - "8081"
+    command: >-
+      -m "/models/${LLAMA_MODEL_FILE}"
+      ${LLAMA_MMPROJ_FILE:+--mmproj "/models/${LLAMA_MMPROJ_FILE}"}
+      --n-gpu-layers ${LLAMA_GPU_LAYERS}
+      --ctx-size ${LLAMA_CONTEXT_SIZE:-8192}
+      --jinja ${LLAMA_EMBEDDINGS:+--embeddings --pooling cls}
+      --host 0.0.0.0 --port 8081
+      ${LLAMA_CACHE_RAM:+--cache-ram ${LLAMA_CACHE_RAM}}
+      ${LLAMA_PARALLEL:+--parallel ${LLAMA_PARALLEL}}
+      ${LLAMA_BATCH_SIZE:+--batch-size ${LLAMA_BATCH_SIZE}}
+      ${LLAMA_UBATCH_SIZE:+--ubatch-size ${LLAMA_UBATCH_SIZE}}
+      ${LLAMA_CACHE_TYPE_K:+--cache-type-k ${LLAMA_CACHE_TYPE_K}}
+      ${LLAMA_CACHE_TYPE_V:+--cache-type-v ${LLAMA_CACHE_TYPE_V}}
     deploy:
       resources:
         reservations:
