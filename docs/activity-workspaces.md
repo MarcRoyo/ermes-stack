@@ -8,7 +8,7 @@ Sign in and ask “Digues els meus assentaments contables de desembre”. Chat s
 
 Ask “Llista els assentaments contables de desembre sense categoritzar”. In the isolated fixture dated 23 December 2031, A contains December 1 and 31. B contains only December 31. Both workspace buttons point to revision 2 when no row was selected. The first result button still shows both rows. Both spellings work. The agent resolves the local year and uses a half-open operation-date interval plus category_id IS NULL for B. Partial counts describe retained rows only.
 
-Switch with the tab strip. Closing a panel retires its workspace link. A new request returns to Chat. **Revisar consulta para actualizar** copies the original question for review. Resubmission is a fresh query under current context. An explicit refresh can replace local focus. Ordinary requests protect focused panels. The pilot has no editable drafts or categorization writes.
+Switch with the collapsible vertical list. The journal panel is labeled **Diari**. Expand **Transcripción de voz** to see voice input. Closing a panel retires its workspace link. A new request returns to Chat. **Revisar consulta para actualizar** copies the original question for review. Resubmission is a fresh query under current context. An explicit refresh can replace local focus. Ordinary requests protect focused panels.
 
 ## Responsibilities
 
@@ -28,7 +28,7 @@ The browser renders escaped text cells in pages of 25. One server snapshot serve
 AgentCard extension URI `urn:ermes:activities:v1` with example params below.
 
 ```json
-{"activities":[{"version":1,"type":"financial.transactions","locale":"ca","label":"Gestió de moviments","description":"Consulta els moviments del diari.","skills":["query_journal_entries","list_categories"],"workspaces":["journal"],"icon":"table"}]}
+{"activities":[{"version":1,"type":"financial.transactions","locale":"ca","label":"Gestió de moviments","description":"Consulta els moviments del diari.","skills":["query_journal_entries","list_categories","assign_journal_category_by_selection"],"workspaces":["journal"],"icon":"table"}]}
 ```
 
 A successful table DataPart adds `urn:ermes:workspace:v1`. Its result_ref must equal the selection_id on that same table. Sibling offers still use [the existing contract](responsive-actions.md).
@@ -47,7 +47,7 @@ assistant.message.completed carries result_ref, retained in the existing event h
 
 generation.progress carries the private live workspace descriptor (stage workspace, id, revision, activity, activity_label, agent, result, components, actions, title and TTL). The client joins by command correlation and activates only on user navigation. Losing this best-effort control leaves the historical reference available but can disable the workspace link. No action tokens are persisted.
 
-result.page.v1 is a connection-local request and response correlated by command ID. Send result and zero-based page, plus workspace and revision for live panels. The server returns status ok with columns, rows, row_count and created_at, or stale, denied or expired. Unknown IDs and expired snapshots are indistinguishable. No event replay, model call, receipt or domain query occurs. Only submitted offers use the existing committed user label and assistant response path.
+result.page.v1 is a connection-local request and response correlated by command ID. Send result and zero-based page, plus workspace and revision for live panels. The server returns status ok with columns, rows, row_count and created_at, or stale, denied or expired. Unknown IDs and expired snapshots are indistinguishable. No event replay, model call, receipt or domain query occurs. Submitted offers and confirmed edits use the existing committed user label and assistant response path.
 
 An example payload for workspace.navigate.v1 follows. Operations are activate, chat and close. A monotonically increasing connection-local sequence and matching revision protect navigation. There is no model call, receipt or generation for navigation.
 
@@ -55,7 +55,7 @@ An example payload for workspace.navigate.v1 follows. Operations are activate, c
 {"operation":"activate","id":"opaque-panel","revision":1,"sequence":2}
 ```
 
-The server can resolve the active opaque panel to the instance, result and source agent. No workspace contents enter ranking, the Planner prompt or tool arguments. Existing recent_results and agent selection resolution remain independent. Future opt-in A2A context could carry verified opaque handles only to their owning agent. A future lexical boost could break near ties after global retrieval, retaining mandatory candidates, expansion and all unrelated domains.
+The server can resolve the active opaque panel to the instance, result and source agent. Table rows stay out of ranking and Planner prompts. Confirmed edits send only verified identifiers and category metadata to the owning agent. Existing recent_results and agent selection resolution remain independent. Future opt-in A2A context could carry verified opaque handles only to their owning agent. A future lexical boost could break near ties after global retrieval, retaining mandatory candidates, expansion and all unrelated domains.
 
 ## Lifetime and safety
 
@@ -64,26 +64,28 @@ The server can resolve the active opaque panel to the instance, result and sourc
 | Switch or close | Only the active matching panel can redeem its bound offers. Closing removes its view. Other tabs and workflow state remain. |
 | New claimed turn | Existing single-use offers are consumed or invalidated. Previous views remain visible as stale. Only a new agent result can issue fresh offers. |
 | TTL, changed contract, revoked eligibility, active task or pending confirmation | Recheck before dispatch, reject without Planner fallback. The server clock is authoritative. |
-| MCP eviction or external Delta update | No live notification channel. Views are explicitly snapshots even during the 60-second interaction window. Remembered reference eviction blocks redemption. The sole direct read is independent of the snapshot and fetches the current global category list. No action consuming live snapshot data is allowed. |
+| MCP eviction or external Delta update | No live notification channel. Views are explicitly snapshots even during the 60-second interaction window. Remembered reference eviction blocks redemption. The sole direct read is independent of the snapshot and fetches the current global category list. A confirmed edit requires a current selection version. |
 | Disconnect, reconnect, refresh, expiration, logout or restart | No restoration of panels or offers. Server offer redemption also checks a socket nonce. Browser state resets. Replayed result links report expiration on the new connection. Existing durable receipts and tasks retain their own lifecycle. |
 
 The [single-user login](responsive-actions.md#local-sign-in) establishes authenticated ownership at the orchestrator. Possessing a panel ID confers no authority. The ordinary direct validator still checks origin agent, endpoint, skill contract, policy, protected inputs, enabled domain, owner, session, confirmation and attachments. A panel adds revision, active focus, connection, expiry and source contract checks. The protocol is single-account and does not provide tenant isolation inside financial storage.
 
-### Why direct categorization remains disabled
+### Assigning one category to checked rows
 
-The financial agent already recognizes record UUIDs and verbatim categories. MCP financial_datasets.py resolves category IDs or unique names and checks for exactly one matching record under a journal lock. The selection update path checks a retained journal Delta version and truncation. The record-ID path lacks an expected version from the displayed row. Neither the browser's row index nor the displayed Markdown proves current ownership. The orchestrator's authenticated principal and command receipt alone do not provide end-to-end record authorization or write idempotency.
+For a complete, nonempty journal result containing only uncategorized records, open **Diari**. Check rows across pages or use the header checkbox for the current page. Choose a category in the toolbar or a row. A row picker adds that row to the batch. All checked rows share one category. **Limpiar** clears the batch. **Aplicar** previews the category and count. **Confirmar** submits the edit and returns to chat. A new conversation turn invalidates the edit. Requery to see current data. Historical results stay unchanged.
 
-Require trusted principal propagation to the agent and MCP, record-level authorization, a server-issued row binding to a stable UUID and source version, an allowed current category ID and verified user input. Agent-owned resolution must reject truncated, ambiguous, evicted or changed references. Preview the exact change and bind confirmation to owner, row, category and version. Recheck permissions and versions under lock, deduplicate durably by mutation ID across retries and new command IDs, reconcile uncertain outcomes, invalidate affected views and fetch a verified fresh result. Test competing edits and crash recovery before requesting separate write approval.
+Clients and server negotiate workspace_edit_v1. The financial agent performs one extra catalog read for eligible results and supplies urn:ermes:table-editor:v1 with the editable column, record key, write skill, argument and active choices. Missing or truncated catalogs and incomplete selections remain read-only. The orchestrator keeps the record mapping private and sends column and choices with workspace progress. The browser sends message.commit with edit containing workspace, revision, result, rows (zero-based absolute indices), choice and confirmed. The validated request label and actual agent outcome appear in chat.
+
+The edit binding is single-use, scoped to the authenticated connection and conversation, and expires after 15 minutes. The orchestrator checks active view, revision, latest reference, skill contract, endpoint, permissions, workflow and summary. The existing assign_journal_category_by_selection skill receives a protected workspace_subset envelope. MCP assign_journal_category_subset rechecks membership, unique IDs, active category ID and name, uncategorized status and journal version under the journal lock before one Delta overwrite. The selection version prevents a second commit against an old snapshot. After an uncertain response, verify current data before retrying. This deployment assumes the existing single-account journal and trusted internal A2A and MCP services.
 
 ## Snapshot limits and scoped verification
 
-Each authenticated socket retains up to 24 immutable snapshots for 30 minutes, with an estimated 8 MiB total cell budget (UTF-8 bytes plus 64 per cell). Python overhead varies. Access and registration prune expired entries. Oldest snapshots are evicted first. An oversized result receives an explicit size warning. Closing a panel does not evict snapshots. There is no disk migration, background prefetch or additional financial query. Registration costs a linear pass over returned cells. Opening a page adds one socket round trip.
+Each authenticated socket retains up to 24 immutable snapshots for 30 minutes, with an estimated 8 MiB total cell budget (UTF-8 bytes plus 64 per cell). Python overhead varies. Access and registration prune expired entries. Oldest snapshots are evicted first. An oversized result receives an explicit size warning. Closing a panel does not evict snapshots. There is no disk migration or background prefetch. Eligible editing adds the category read described above. Registration costs a linear pass over returned cells. Opening a page adds one socket round trip.
 
 With an existing authenticated stack and isolated test data, run from ermes-stack after deployment approval.
 
 ```sh
-poetry run python -m tools.compose build financial-agent orchestrator frontend
-poetry run python -m tools.compose up -d --no-deps --wait financial-agent
+poetry run python -m tools.compose build mcp-server financial-agent orchestrator frontend
+poetry run python -m tools.compose up -d --no-deps --wait mcp-server financial-agent
 poetry run python -m tools.compose up -d --no-deps --wait orchestrator frontend
 ```
 
