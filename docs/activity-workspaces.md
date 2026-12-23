@@ -1,0 +1,107 @@
+# Activity workspaces v1
+
+## Using the pilot
+
+**The conversation tells the story of the interaction, the result viewer shows what Ermes found, and the workspace enables the user to continue working.**
+
+Sign in and ask “Digues els meus assentaments contables de desembre”. Chat shows **Moviments del diari** with the returned count. **Ver resultado** opens a read-only modal. **Abrir espacio** activates the journal panel with metrics and the eligible **Llista totes les categories** action. It reads the whole catalog. Local row focus never authorizes or filters a query.
+
+Ask “Llista els assentaments contables de desembre sense categoritzar”. In the isolated fixture dated 23 December 2031, A contains December 1 and 31. B contains only December 31. Both workspace buttons point to revision 2 when no row was selected. The first result button still shows both rows. Both spellings work. The agent resolves the local year and uses a half-open operation-date interval plus category_id IS NULL for B. Partial counts describe retained rows only.
+
+Switch with the tab strip. Closing a panel retires its workspace link. A new request returns to Chat. **Revisar consulta para actualizar** copies the original question for review. Resubmission is a fresh query under current context. An explicit refresh can replace local focus. Ordinary requests protect focused panels. The pilot has no editable drafts or categorization writes.
+
+## Responsibilities
+
+| Object | Owner and meaning |
+|---|---|
+| Activity definition | Agent card extension discovered and checked against the agent's own skills. Versioned type and localized presentation. |
+| Activity instance | Server-issued opaque ID suggested at registration. Navigation sets active focus. A successful replacement retains it. Two independent results may have the same type. |
+| Conversation | Existing session and principal, with the ordinary transcript, offers, receipts and continuation logic. |
+| Workspace | A revision points to one result in an activity instance. The pilot uses one panel per instance. Six panels per authenticated connection, oldest unprotected panel evicted first. |
+| Result | The agent's existing selection handle remains private. The client gets a new opaque result ID per revision and a compact assistant message reference. |
+| A2A task or workflow | Existing agent or execution repository state. Closing a panel cannot cancel a task, submit approval, or change pending state. |
+
+The browser renders escaped text cells in pages of 25. One server snapshot serves both surfaces. A local row index is never an agent argument. Legacy clients retain the Markdown renderer. The server validates table, metric and action descriptors against the agent card and selection. Unknown components, foreign skills and mismatched handles cannot register a workspace.
+
+## Contracts
+
+AgentCard extension URI `urn:ermes:activities:v1` with example params below.
+
+```json
+{"activities":[{"version":1,"type":"financial.transactions","locale":"ca","label":"Gestió de moviments","description":"Consulta els moviments del diari.","skills":["query_journal_entries","list_categories"],"workspaces":["journal"],"icon":"table"}]}
+```
+
+A successful table DataPart adds `urn:ermes:workspace:v1`. Its result_ref must equal the selection_id on that same table. Sibling offers still use [the existing contract](responsive-actions.md).
+
+```json
+{"version":1,"activity":"financial.transactions","type":"journal","scope":"ledger","partial":false,"title":"Moviments del diari","description":"Resultat de la consulta","result_ref":"example-private-handle","ttl_s":60,"components":[{"type":"metric","label":"Files visibles","value":"20"},{"type":"table"},{"type":"actions"}]}
+```
+
+session.synced advertises feedback_v1, workspace_v1 and result_v1. New message.commit clients opt into all three. preserve_workspaces lists focused panel IDs. replace_workspace requests an explicit refresh. Reuse requires the same authenticated socket, conversation, agent, skill contract, activity definition, workspace type and agent scope (ledger or private parent selection). Pending plans, drafts and active executions bypass registration. Small ordinary tables stay inline. Tables over 25 rows can use the viewer without an activity.
+
+assistant.message.completed carries result_ref, retained in the existing event history. execution_id is the server turn message ID. Example with illustrative opaque IDs follows.
+
+```json
+{"result":"r2","title":"Moviments del diari","agent":"financial","execution_id":"m2","created_at":"2031-12-23T09:00:00+00:00","row_count":1,"workspace":"w1","revision":2}
+```
+
+generation.progress carries the private live workspace descriptor (stage workspace, id, revision, activity, activity_label, agent, result, components, actions, title and TTL). The client joins by command correlation and activates only on user navigation. Losing this best-effort control leaves the historical reference available but can disable the workspace link. No action tokens are persisted.
+
+result.page.v1 is a connection-local request and response correlated by command ID. Send result and zero-based page, plus workspace and revision for live panels. The server returns status ok with columns, rows, row_count and created_at, or stale, denied or expired. Unknown IDs and expired snapshots are indistinguishable. No event replay, model call, receipt or domain query occurs. Only submitted offers use the existing committed user label and assistant response path.
+
+An example payload for workspace.navigate.v1 follows. Operations are activate, chat and close. A monotonically increasing connection-local sequence and matching revision protect navigation. There is no model call, receipt or generation for navigation.
+
+```json
+{"operation":"activate","id":"opaque-panel","revision":1,"sequence":2}
+```
+
+The server can resolve the active opaque panel to the instance, result and source agent. No workspace contents enter ranking, the Planner prompt or tool arguments. Existing recent_results and agent selection resolution remain independent. Future opt-in A2A context could carry verified opaque handles only to their owning agent. A future lexical boost could break near ties after global retrieval, retaining mandatory candidates, expansion and all unrelated domains.
+
+## Lifetime and safety
+
+| Event | Behavior |
+|---|---|
+| Switch or close | Only the active matching panel can redeem its bound offers. Closing removes its view. Other tabs and workflow state remain. |
+| New claimed turn | Existing single-use offers are consumed or invalidated. Previous views remain visible as stale. Only a new agent result can issue fresh offers. |
+| TTL, changed contract, revoked eligibility, active task or pending confirmation | Recheck before dispatch, reject without Planner fallback. The server clock is authoritative. |
+| MCP eviction or external Delta update | No live notification channel. Views are explicitly snapshots even during the 60-second interaction window. Remembered reference eviction blocks redemption. The sole direct read is independent of the snapshot and fetches the current global category list. No action consuming live snapshot data is allowed. |
+| Disconnect, reconnect, refresh, expiration, logout or restart | No restoration of panels or offers. Server offer redemption also checks a socket nonce. Browser state resets. Replayed result links report expiration on the new connection. Existing durable receipts and tasks retain their own lifecycle. |
+
+The [single-user login](responsive-actions.md#local-sign-in) establishes authenticated ownership at the orchestrator. Possessing a panel ID confers no authority. The ordinary direct validator still checks origin agent, endpoint, skill contract, policy, protected inputs, enabled domain, owner, session, confirmation and attachments. A panel adds revision, active focus, connection, expiry and source contract checks. The protocol is single-account and does not provide tenant isolation inside financial storage.
+
+### Why direct categorization remains disabled
+
+The financial agent already recognizes record UUIDs and verbatim categories. MCP financial_datasets.py resolves category IDs or unique names and checks for exactly one matching record under a journal lock. The selection update path checks a retained journal Delta version and truncation. The record-ID path lacks an expected version from the displayed row. Neither the browser's row index nor the displayed Markdown proves current ownership. The orchestrator's authenticated principal and command receipt alone do not provide end-to-end record authorization or write idempotency.
+
+Require trusted principal propagation to the agent and MCP, record-level authorization, a server-issued row binding to a stable UUID and source version, an allowed current category ID and verified user input. Agent-owned resolution must reject truncated, ambiguous, evicted or changed references. Preview the exact change and bind confirmation to owner, row, category and version. Recheck permissions and versions under lock, deduplicate durably by mutation ID across retries and new command IDs, reconcile uncertain outcomes, invalidate affected views and fetch a verified fresh result. Test competing edits and crash recovery before requesting separate write approval.
+
+## Snapshot limits and scoped verification
+
+Each authenticated socket retains up to 24 immutable snapshots for 30 minutes, with an estimated 8 MiB total cell budget (UTF-8 bytes plus 64 per cell). Python overhead varies. Access and registration prune expired entries. Oldest snapshots are evicted first. An oversized result receives an explicit size warning. Closing a panel does not evict snapshots. There is no disk migration, background prefetch or additional financial query. Registration costs a linear pass over returned cells. Opening a page adds one socket round trip.
+
+With an existing authenticated stack and isolated test data, run from ermes-stack after deployment approval.
+
+```sh
+poetry run python -m tools.compose build financial-agent orchestrator frontend
+poetry run python -m tools.compose up -d --no-deps --wait financial-agent
+poetry run python -m tools.compose up -d --no-deps --wait orchestrator frontend
+```
+
+Reconnect, run both requests above and compare the two modal timestamps and counts. Check that opening each surface sends only navigation or page commands. Check the original link after reconnect, then try an unrelated request. No llama.cpp rebuild is needed.
+
+## Measurement and rollback
+
+workspace.register spans include workspace.reused and conversation.summary_bytes. result.page spans record result.status. Browser interactionMetrics tracks submission to completed summary and reference. ResultTable exports resultMetrics for fetch, render, first page and expiry. Compare routing and MCP traces per request. The fixture observed two mocked Planner calls and two DuckDB selection calls total, including inspection and activation. Live MCP counts and browser timings remain unmeasured.
+
+### Earlier prototype baseline
+
+The following measurements predate paged snapshots.
+
+
+The frontend interactionMetrics object retains submit, acceptance, first useful DOM commit, terminal, offer acceptance, direct starts and bypasses. Workspace counters record opening, refresh, switch, close, explicit close without recorded selection or submitted action, and rejected bound offers. Last open and refresh measure submit to React layout effect. Last render measures terminal handling to layout effect. Switch measures local navigation to layout effect. No optimistic result counts as a financial commit. These are local diagnostics, not durable analytics. Phoenix schemas and experiments are unchanged.
+
+Offline checks used synthetic data only. With Node 24, 100,000 six-panel reducer switches averaged 0.44 µs. Production React static rendering of the trusted workspace body with 20 synthetic rows, two columns and a metric took 4.02 ms median and 4.98 ms mean over 30 iterations after five warmups. Verified 20 selectable rows and escaped script text. These exclude browser layout, network, server processing and model latency. No interactive browser or live inference benchmark was run.
+
+Run the orchestrator pytest suite including the sibling agent integration dependencies, backend tests, financial-agent unittest discovery, frontend typecheck and `node tests/workspaces.test.mjs` with Node 24. For rollback, revert the frontend to omit workspace_v1 and navigation, then restore the previous agent and orchestrator code. Reconnect to drop ephemeral state. No data migration or model change.
+
+Deferred possibilities include a global command palette, personalized action ordering, generic input forms, agent-owned versioned read preparation, linked panels and cross-agent interaction with explicit consent and scoped references. Speculative prefill stays disabled pending evidence of safe cancellation, privacy and resource headroom.
