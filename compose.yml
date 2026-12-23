@@ -98,6 +98,7 @@ services:
       ERMES_LOGIN_USER: ${ERMES_LOGIN_USER:-ermes}
       ERMES_BRIDGE_FILE: /run/ermes/bridge
       ERMES_BACKUP_TOKEN_FILE: /run/ermes/backups
+      ERMES_FORM_TOKEN_FILE: /run/ermes/forms
       ERMES_EXECUTION_DB: /execution-state/executions.sqlite3
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry:4318/v1/traces
       OTEL_RESOURCE_ATTRIBUTES: openinference.project.name=ermes-orchestrator
@@ -109,6 +110,7 @@ services:
     volumes:
       - ${ERMES_DATA_ROOT}/auth/bridge:/run/ermes/bridge:ro
       - ${ERMES_DATA_ROOT}/auth/backups:/run/ermes/backups:ro
+      - ${ERMES_DATA_ROOT}/auth/forms:/run/ermes/forms:ro
       - ${ERMES_DATA_ROOT}/orchestrator:/execution-state
       - ${ERMES_DATA_ROOT}/backend/filestorage:/attachments:ro
 
@@ -230,10 +232,14 @@ services:
       MCP_SERVER_URL: ${MCP_SERVER_URL}
       ERMES_ATTACHMENT_ROOT: /attachments
       ERMES_FINANCIAL_DATA_ROOT: /data
+      ERMES_FORM_TOKEN_FILE: /run/ermes/forms
+      ERMES_REPORT_CURRENCY: ${ERMES_REPORT_CURRENCY:-EUR}
+      ERMES_TIMEZONE: ${ERMES_TIMEZONE:-Europe/Madrid}
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry:4318/v1/traces
       LLAMA_BASE_URL: ${LLAMA_BASE_URL}
     volumes:
       - ${ERMES_DATA_ROOT}/backend/filestorage:/attachments:ro
+      - ${ERMES_DATA_ROOT}/auth/forms:/run/ermes/forms:ro
       - ${ERMES_DATA_ROOT}/financial-agent/data:/data
     healthcheck:
       test:

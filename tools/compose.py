@@ -74,7 +74,7 @@ def build_environment(config: dict[str, Any]) -> dict[str, str]:
 def init_auth(data_root: Path) -> None:
     directory = data_root / "auth"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    for name, size in (("password", 12), ("bridge", 32), ("backups", 32)):
+    for name, size in (("password", 12), ("bridge", 32), ("backups", 32), ("forms", 32)):
         try:
             fd = os.open(directory / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
