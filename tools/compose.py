@@ -74,7 +74,7 @@ def build_environment(config: dict[str, Any]) -> dict[str, str]:
 def init_auth(data_root: Path) -> None:
     directory = data_root / "auth"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    for name, size in (("password", 12), ("bridge", 32)):
+    for name, size in (("password", 12), ("bridge", 32), ("backups", 32)):
         try:
             fd = os.open(directory / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
@@ -101,6 +101,17 @@ def init_data(config: dict[str, Any]) -> None:
 
     data_root = Path(ermes_data_root).expanduser().resolve()
     milvus_root = Path(docker_volume_directory).expanduser().resolve()
+
+    backup_root = Path(config_env.get("ERMES_BACKUP_DIRECTORY") or
+                       os.getenv("ERMES_BACKUP_DIRECTORY") or data_root / "backups")
+    if not backup_root.is_absolute():
+        raise RuntimeError("ERMES_BACKUP_DIRECTORY must be an absolute host directory.")
+    backup_root = backup_root.resolve()
+    if backup_root != data_root / "backups" and (
+        backup_root.is_relative_to(data_root) or data_root.is_relative_to(backup_root)
+    ):
+        raise RuntimeError("Choose a dedicated backup directory outside the live data tree.")
+    backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     directories = [
         data_root / "backend" / "filestorage",

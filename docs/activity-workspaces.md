@@ -109,3 +109,33 @@ Offline checks used synthetic data only. With Node 24, 100,000 six-panel reducer
 Run the orchestrator pytest suite including the sibling agent integration dependencies, backend tests, financial-agent unittest discovery, frontend typecheck and `node tests/workspaces.test.mjs` with Node 24. For rollback, revert the frontend to omit workspace_v1 and navigation, then restore the previous agent and orchestrator code. Reconnect to drop ephemeral state. No data migration or model change.
 
 Deferred possibilities include a global command palette, personalized action ordering, generic input forms, agent-owned versioned read preparation, linked panels and cross-agent interaction with explicit consent and scoped references. Speculative prefill stays disabled pending evidence of safe cancellation, privacy and resource headroom.
+
+## Còpies · Delta backup workspace
+
+The Config Agent skill `manage_backups` opens activity `system.backups` for creation, restore and browsing. Try “vull crear una nova copia de seguretat de Ermes”, “vull restaurar una copia de seguretat” or “digues els backups que tinc al meu disc dur”. The skill only opens the workspace. The authenticated client lists packages through `workspace.backups.v1`. No Planner or agent can commit a backup by sending a text reply.
+
+### Use and export
+
+1. Choose a folder. The initial list includes the backup root and its immediate subfolders. The root is the default save location. Enter a new subfolder name to create it with the next confirmed backup.
+2. Choose **Crear copia** and review the destination and tables. **Confirmar copia** writes the package. Wait for the success message before copying the ZIP elsewhere.
+3. To restore, put a trusted Ermes ZIP in the configured directory or an immediate subfolder, retaining the generated filename. Choose **Actualizar**, then **Restaurar** on that package. Review all affected tables, including any live tables absent from the archive. **Confirmar restauración** replaces the live Delta data. Reconnect and repeat open queries after restoration.
+
+The default host folder is `${ERMES_DATA_ROOT}/backups`. Optionally set `env.ERMES_BACKUP_DIRECTORY` in config.yaml to a dedicated absolute path outside the data tree, for example a mounted external disk. Ensure it is mounted and writable by the host user before starting the stack. The workspace sees this directory only. Keep backups private. The ZIP is unencrypted and includes financial data, conversation data and retained historical files. Checksums detect corruption. Only restore packages from trusted sources.
+
+### Scope and recovery
+
+Each `ermes.delta.v1` ZIP includes a UTC timestamp, table locations and versions, SHA-256 checksums, and all files in each live top-level Delta table directory, including Parquet, checkpoints and transaction logs. The two roots are documented in [the Delta model](DELTA_DATA_MODEL.md). History already removed by vacuum cannot be recovered. The package excludes credentials, JSON configuration, attachments, model files, SQLite workflow state, telemetry, caches and old recovery directories. Restore limits are 200,000 files and a 32 MiB manifest.
+
+The orchestrator restricts requests to the authenticated connection and active workspace revision. A separate service token protects the MCP storage endpoint. A preview is valid for two minutes and one use. Package changes or live version changes require another review. The workspace expires after 30 minutes. Package transfers use disk on the host. Plan for space for both the live data and staged copy.
+
+Use a quiet maintenance window for restore. Stop independent writers and avoid running queries while replacing tables. Ermes holds the participating write locks, verifies the staged files, moves previous tables into `.before-restore-<id>` inside each affected data root, then installs replacements. A normal installation error triggers reverse renames. A sequence of filesystem renames across two volumes cannot guarantee an atomic switch during a machine crash. If interrupted, stop writers, inspect both roots and retained directories, and verify table versions before resuming. Keep the recovery directories until the restored installation has been verified.
+
+### Scoped rollout
+
+After deployment approval, run from ermes-stack. The Compose wrapper initializes the backup folder and dedicated service token. Start storage and discovery before the orchestrator.
+
+```sh
+poetry run python -m tools.compose build mcp-server config-agent orchestrator frontend
+poetry run python -m tools.compose up -d --no-deps --wait mcp-server config-agent
+poetry run python -m tools.compose up -d --no-deps --wait orchestrator frontend
+```

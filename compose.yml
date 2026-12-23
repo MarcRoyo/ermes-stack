@@ -97,6 +97,7 @@ services:
       TTS_BASE_URL: ${TTS_BASE_URL}
       ERMES_LOGIN_USER: ${ERMES_LOGIN_USER:-ermes}
       ERMES_BRIDGE_FILE: /run/ermes/bridge
+      ERMES_BACKUP_TOKEN_FILE: /run/ermes/backups
       ERMES_EXECUTION_DB: /execution-state/executions.sqlite3
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry:4318/v1/traces
       OTEL_RESOURCE_ATTRIBUTES: openinference.project.name=ermes-orchestrator
@@ -107,6 +108,7 @@ services:
 
     volumes:
       - ${ERMES_DATA_ROOT}/auth/bridge:/run/ermes/bridge:ro
+      - ${ERMES_DATA_ROOT}/auth/backups:/run/ermes/backups:ro
       - ${ERMES_DATA_ROOT}/orchestrator:/execution-state
       - ${ERMES_DATA_ROOT}/backend/filestorage:/attachments:ro
 
@@ -306,6 +308,7 @@ services:
         max-file: "2"
 
   mcp-server:
+    user: "${ERMES_HOST_UID:-1000}:${ERMES_HOST_GID:-1000}"
     build:
       context: ../ermes-mcp
       dockerfile: Dockerfile
@@ -313,12 +316,16 @@ services:
         financial: ../ermes-agents/agents/financial-agent
         config: ../ermes-agents/agents/config-agent
     environment:
+      ERMES_BACKUP_TOKEN_FILE: /run/ermes/backups
+      ERMES_BACKUP_ROOT: /backups
       ERMES_FINANCIAL_DATA_ROOT: /financial-data
       ERMES_DOMAINS_DIR: /financial-config/domains
       ERMES_FINANCIAL_CONFIG_ROOT: /financial-config
       OTEL_SERVICE_NAME: ermes-mcp
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry:4318/v1/traces
     volumes:
+      - ${ERMES_DATA_ROOT}/auth/backups:/run/ermes/backups:ro
+      - ${ERMES_BACKUP_DIRECTORY:-${ERMES_DATA_ROOT}/backups}:/backups
       - ${ERMES_DATA_ROOT}/financial-agent/data:/financial-data
       - ${ERMES_DATA_ROOT}/config-agent:/financial-config:ro
       - ${ERMES_DATA_ROOT}/mcp/mcp-delta-data:/home/user/app/delta_data
