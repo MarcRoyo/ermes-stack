@@ -323,6 +323,7 @@ services:
         config: ../ermes-agents/agents/config-agent
     environment:
       ERMES_BACKUP_TOKEN_FILE: /run/ermes/backups
+      ERMES_FORM_TOKEN_FILE: /run/ermes/forms
       ERMES_BACKUP_ROOT: /backups
       ERMES_FINANCIAL_DATA_ROOT: /financial-data
       ERMES_DOMAINS_DIR: /financial-config/domains
@@ -331,6 +332,7 @@ services:
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://telemetry:4318/v1/traces
     volumes:
       - ${ERMES_DATA_ROOT}/auth/backups:/run/ermes/backups:ro
+      - ${ERMES_DATA_ROOT}/auth/forms:/run/ermes/forms:ro
       - ${ERMES_BACKUP_DIRECTORY:-${ERMES_DATA_ROOT}/backups}:/backups
       - ${ERMES_DATA_ROOT}/financial-agent/data:/financial-data
       - ${ERMES_DATA_ROOT}/config-agent:/financial-config:ro
