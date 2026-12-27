@@ -1,5 +1,6 @@
 ### v1.0.2 (development)
-- [ ] [Phase 1C simulations and financial references](financial-projection-configurations.md) implemented in source. Browser acceptance, deployment approval and the production schema addition remain pending.
+- [x] [Phase 1C simulations and financial references](financial-projection-configurations.md) verified in an isolated Chromium stack. Production rollout remains pending.
+- [x] [Phase 2 resources and exploratory validation](financial-resource-model.md) and [contribution capacity](financial-contribution-capacity.md) implemented and tested with synthetic storage. No production migration.
 - [x] [Financial goal projections, phases 1A and 1B](financial-goal-projections.md) implemented and tested with synthetic data. Live deployment and browser verification remain pending.
 - DONE - incorporate more dockers and fix the issues to connect. I think we are obligating the environment variable to be setup. maybe we need to insert in .env, gitingore and put a message that needs to be setup the first time. maybe there are other options.
 - DONE - mcp-server is not starting correctly and in the logs show that "requests" is not found. I need to debug because now it should be in the pyproject.toml and after doing task build does not show any error.

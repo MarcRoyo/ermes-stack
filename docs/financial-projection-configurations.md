@@ -4,7 +4,7 @@
 
 The single-account implementation adds named, reusable alternatives for one accumulation goal per simulation. A calculation remains temporary until the user confirms a write. Financial observations provide context only. No account is reserved, no transaction is initiated and no baseline is approved.
 
-**Production release is blocked.** Isolated checks cover source code and temporary Delta data. Browser authentication through a deployed stack, rendering, real Planner traces and multi-service deployment remain unverified. No production migration or deployment was performed.
+**Superseded release status.** Phase 2 completed an isolated Chromium run with real login, WebSocket, Planner, MCP and temporary Delta storage. See [runtime evidence](financial-resource-model.md#runtime-acceptance). The sections below preserve the original Phase 1C test record. Production migration and deployment still require approval.
 
 ## B. Phase 1V
 
