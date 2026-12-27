@@ -1,5 +1,7 @@
 # Financial goal projections
 
+See [Phase 1C](financial-projection-configurations.md) for optional persistence, financial observations and release gates. The original calculation path remains available without saving.
+
 ## Scope and user interaction
 
 Phases 1A and 1B implement an exploratory accumulation projection for one existing goal, one manually confirmed pool and one monthly allocation. The strategy is to reuse the calculation contract for coordinated plans later. No new service, permanent projection table, migration or goal update is involved.
@@ -80,7 +82,7 @@ surplus = max(0, gap)
 coverage = deadline capital / deadline threshold
 ```
 
-The inflation reference date is the calculation date. Zero inflation is explicit. Rates are bounded from −50% to +100% with at most six fractional percentage digits. Amounts are below 10^18 and nonnegative. The simulated target must be positive. The deadline must be between the calculation date and the horizon, inclusive. An expired deadline requires a new simulation date. No retrospective position is inferred.
+By default the inflation reference date is the calculation date. Supplying an earlier price date selects calendar-eom/2 and retains the original purchasing-power basis across refreshes. Zero inflation is explicit. Rates are bounded from −50% to +100% with at most six fractional percentage digits. Amounts are below 10^18 and nonnegative. The simulated target must be positive. The deadline must be between the calculation date and the horizon, inclusive. An expired deadline requires a new simulation date. No retrospective position is inferred.
 
 First achievement is the first qualifying observation, including the start. Intra-period crossings between observations are not estimated. Later loss of coverage is possible. Deadline coverage is evaluated separately. An absent first date means the threshold was not observed within the horizon. Shortfall measures a target gap, independent of any approved plan.
 
@@ -98,4 +100,4 @@ The engine performs a bounded number of linear passes, with no external cache. A
 
 ## Future work
 
-Phase 1C may add explicitly saved simulation configurations and separately attributed budget, historical surplus and valuation references. Confirm ownership, financial freshness, investment cash treatment and unique funding allocations before coordinating goals. Approved versions, plan baselines, actual observations, deviation monitoring and advanced liability models remain separate future capabilities.
+Phase 1C adds explicit saving and separately attributed observations. Confirm ownership, financial freshness, investment cash treatment and unique funding allocations before coordinating goals. Approved versions, plan baselines, actual observations, deviation monitoring and advanced liability models remain separate future capabilities.

@@ -324,6 +324,9 @@ services:
         config: ../ermes-agents/agents/config-agent
     environment:
       ERMES_BACKUP_TOKEN_FILE: /run/ermes/backups
+      ERMES_LOGIN_USER: ${ERMES_LOGIN_USER:-ermes}
+      ERMES_REPORT_CURRENCY: ${ERMES_REPORT_CURRENCY:-EUR}
+      ERMES_TIMEZONE: ${ERMES_TIMEZONE:-Europe/Madrid}
       ERMES_FORM_TOKEN_FILE: /run/ermes/forms
       ERMES_BACKUP_ROOT: /backups
       ERMES_FINANCIAL_DATA_ROOT: /financial-data
