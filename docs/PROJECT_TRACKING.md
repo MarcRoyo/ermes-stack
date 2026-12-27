@@ -1,4 +1,5 @@
 ### v1.0.2 (development)
+- [x] [Financial goal projections, phases 1A and 1B](financial-goal-projections.md) implemented and tested with synthetic data. Live deployment and browser verification remain pending.
 - DONE - incorporate more dockers and fix the issues to connect. I think we are obligating the environment variable to be setup. maybe we need to insert in .env, gitingore and put a message that needs to be setup the first time. maybe there are other options.
 - DONE - mcp-server is not starting correctly and in the logs show that "requests" is not found. I need to debug because now it should be in the pyproject.toml and after doing task build does not show any error.
 - DONE - start migrating audioserver so it can be run from tasks in ermes-stack
@@ -27,17 +28,11 @@
 - DONE - crear la taula de cuentas de inversion, similar a la de cuentas corrientes. entiendo tendria que incluir las de indexa capital y las de banc sabadell, santander, etc.
 - DONE - permitir modificar las cuentas gestionadas de inversion. Cuando detecte la skill de modificación tendria que detectar cual es y luego exigir los campos obligatorios ofreciendo ayuda. Creo que podemos modificar "financial_entry_new_managed_investment_account.py" por algo como "financial_entry_managed_investment_accounts.py", asi podemos poner alli las inserciones y modificaciones de este tipo de cuentas. 
 - DONE - crear la taula de financial_entities. permetre afegir dades per la pantalla. 
-- finalize the ability to create financial budgets
+- DONE - finalize the ability to create financial budgets
 - DONE - Add Docker preview and a GitHub Pages workflow for the Zensical portal.
+- la piscina i la meva ortodòncia son despeses especials. no son inversions pero si que son una mena de "inversió de futur". En tot cas m'agradaria saber el que estalvio sense tenir en compte això perque es podria considerar que això ho pago amb estalvis que deixo de estalviar. M'interessa saber si apart de això continuo estalviant amb les despeses corrents. També vull saber com classificar-ho dins de les meves contes.
+- implementar el anàlisi de "partides", perque m'agradaria saber quan porto gastat en regals de Nadal, per exemple.
 
-Improvement	Expected benefit
-Dynamic example selection	Implemented ✅
-Better metadata and exclusions	Implemented ✅
-Verbatim argument validation	Implemented ✅
-Semantic skill retrieval	Smaller planner prompts
-Top-K candidate selection	Faster inference
-Confidence-based clarification	Fewer incorrect executions
-Phoenix evaluation datasets	Measurable routing accuracy
 
 - seleccionar diversos record_id's.
 

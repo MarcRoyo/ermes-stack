@@ -229,6 +229,7 @@ services:
     user: "${ERMES_HOST_UID:-1000}:${ERMES_HOST_GID:-1000}"
     environment:
       FINANCIAL_AGENT_URL: ${FINANCIAL_AGENT_URL}
+      ERMES_LOGIN_USER: ${ERMES_LOGIN_USER:-ermes}
       MCP_SERVER_URL: ${MCP_SERVER_URL}
       ERMES_ATTACHMENT_ROOT: /attachments
       ERMES_FINANCIAL_DATA_ROOT: /data
