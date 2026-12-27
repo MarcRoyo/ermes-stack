@@ -192,3 +192,11 @@ flowchart LR
 ```
 
 The current model supports exploratory limit checks. Phase 3 still needs an immutable selection of context, simulation and goal revisions, dated balances and withdrawals, explicit reuse rules, coordinated cash-flow ordering, resource-specific restrictions, time-varying contribution intervals and a separate approval lifecycle. Establish ownership and associated cash semantics before extending support. No coordinated plan or financial advice is implemented.
+
+## Coordinated drafts
+
+[Phase 3](financial-plans.md) pins a saved context revision. Partition each resource limit across free or goal-specific pools. The remaining limit stays outside projected balances. A draft cannot claim the full amount separately for multiple goals. Refresh explicitly after the context changes.
+
+## Approved expectations
+
+[Financial approval](financial-plan-approval.md) checks current observations and pins the resource evidence in an immutable snapshot. Manual resources retain their unverified identity. Virtual partitions have no independently observed balance. See [monitoring readiness](financial-monitoring-readiness.md).

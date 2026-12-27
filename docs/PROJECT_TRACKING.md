@@ -1,4 +1,6 @@
 ### v1.0.2 (development)
+- [x] [Phase 4 financial approval](financial-plan-approval.md) and [immutable baselines](financial-plan-baselines.md) implemented for synthetic verification. Production rollout pending.
+- [x] [Phase 3 coordinated draft financial plans](financial-plans.md) verified with synthetic Delta and isolated Chromium. Production rollout and formal approval remain pending.
 - [x] [Phase 1C simulations and financial references](financial-projection-configurations.md) verified in an isolated Chromium stack. Production rollout remains pending.
 - [x] [Phase 2 resources and exploratory validation](financial-resource-model.md) and [contribution capacity](financial-contribution-capacity.md) implemented and tested with synthetic storage. No production migration.
 - [x] [Financial goal projections, phases 1A and 1B](financial-goal-projections.md) implemented and tested with synthetic data. Live deployment and browser verification remain pending.

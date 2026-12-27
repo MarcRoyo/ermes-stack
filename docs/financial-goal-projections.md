@@ -101,3 +101,7 @@ The engine performs a bounded number of linear passes, with no external cache. A
 ## Future work
 
 Phase 1C adds explicit saving and separately attributed observations. Confirm ownership, financial freshness, investment cash treatment and unique funding allocations before coordinating goals. Approved versions, plan baselines, actual observations, deviation monitoring and advanced liability models remain separate future capabilities.
+
+## Coordinated projections
+
+[Phase 3](financial-plans.md) reuses the effective rate and price calendar primitives. Existing calendar-eom policies and simulation fingerprints retain their single-goal meaning. Draft plans use explicit allocations and a separate month-end event policy. A saved simulation can seed goal terms without transferring its opening balance.

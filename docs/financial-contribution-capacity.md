@@ -25,3 +25,7 @@ flowchart TD
 For 1,200 surplus, 150 additional commitments and a 200 margin, net and available capacity are both 850. Concurrent 350, 250 and 300 contributions exceed capacity by 50. For a negative net the signed deficit remains visible alongside zero new contribution capacity.
 
 Validation uses a date sweep over the first eligible month end and the first month end after each inclusive end. Each row applies until the next change. Outside the capacity window the amount is unknown. Dates without a scheduled month end cannot establish a recurring payment. Capital and monthly limits remain distinct. Future changes to the surplus need explicit time segments in a later contract.
+
+## Dated plan capacity
+
+[Coordinated plans](financial-plans.md) start with this net capacity. Inclusive dated overrides replace it at applicable month-ends. Each active schedule contributes once. Missing capacity, overlapping overrides and periods of excess demand require review. No automatic release follows a purchase.
