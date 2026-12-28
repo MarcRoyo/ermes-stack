@@ -26,4 +26,24 @@ flowchart LR
   SeparateForecast -. future comparison .-> FutureMonitoring
 ```
 
-Dotted paths are proposed only. No observation persistence, transaction matching, forecast replacement, deviations or corrective actions were added.
+This diagram records the Phase 4 assessment. The [implemented observation contract](financial-observations.md) and [monitoring results](financial-deviation-monitoring.md) supersede the proposed paths.
+
+## Phase 5 pre-implementation source matrix
+
+Inspected the source schemas and read paths without accessing production data. The authorized single account owns the observation namespace. Plan ownership percentages are frozen assumptions. Source currency must match the approved reporting currency. The retrieval timestamp describes the read, never the financial date.
+
+| Dataset and identity | Meaning, financial date and history | Provenance, duplication and scope |
+|---|---|---|
+| assets.asset_id and liabilities.liability_id | Current alias, status, type and currency. No general historical valuation ledger | Link only the approved asset. No net worth or debt inference |
+| bank_accounts.bank_account_id | Current IBAN and last_journal_entry_balance are mappings and a snapshot | Unique active asset and IBAN required. Exclude settlement and linked cash accounts |
+| journal_entries.record_id and record_fingerprint | Signed amount, post-entry balance, operation_date, optional value_date, account_number and currency. Transaction evidence on its actual date | import_id, imported_at and Delta version. Duplicate identities, conflicting entries and ambiguous intraday order compromise coverage |
+| data_imports.import_id | Import status, rejected_records and conflicting_records describe ingestion | Completed clean batches only. Latest import time cannot certify statement completeness |
+| investment_accounts.investment_account_id | Current type, asset_id and cash_account_asset_id | Reject ambiguous composition, linked cash and duplicate accounts |
+| managed_investment_accounts.investment_account_id | current_value at valuation_at is a replaceable snapshot. total_contributions, total_withdrawals and total_withholdings are cumulative. Return fields are derived | No reliable flow history or reset contract. Retain dated marks explicitly. Never add linked cash |
+| brokerage_investment_accounts.investment_account_id | current_market_value, cash_balance, gains and valuation_at are snapshot fields | settlement_account_asset_id can overlap. Excluded until composition and instrument history are established |
+| categories.category_id and monthly.ledger | Hierarchical reporting policy, sign and journal operation month. Derived budget and surplus measures | Category changes can restate history. Reporting classification is context only and does not prove a plan transfer |
+| financial_planning_contexts, financial_plans, financial_plan_baselines | UUIDv7 identities, revisions, effective instants, frozen ownership, limits, currency and partition mappings | Plan-local pools are virtual. Strategy changes cannot establish actual movement. Approval fingerprints identify the exact expected state |
+
+## Observation architecture decision
+
+Pure live derivation loses overwritten marks and makes past interpretations unstable. A second journal would duplicate imports and corrections. Use a hybrid. Read the bounded journal and current source marks, then append only explicitly confirmed monitoring snapshots to financial_observations. Keep evidence, allocations and report interpretation in one revision for one baseline and completed close. This avoids separate attribution and report commits. Retain all revisions and source fingerprints. A refresh alone writes nothing. Revisions for different closes are independent cumulative views and must never be summed.

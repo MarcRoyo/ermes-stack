@@ -1,4 +1,5 @@
 ### v1.0.2 (development)
+- [ ] [Phase 5 monitoring](financial-deviation-monitoring.md) verified on synthetic bank data. Historical investment coverage, broader acceptance and rollout remain open.
 - [x] [Phase 4 financial approval](financial-plan-approval.md) and [immutable baselines](financial-plan-baselines.md) implemented for synthetic verification. Production rollout pending.
 - [x] [Phase 3 coordinated draft financial plans](financial-plans.md) verified with synthetic Delta and isolated Chromium. Production rollout and formal approval remain pending.
 - [x] [Phase 1C simulations and financial references](financial-projection-configurations.md) verified in an isolated Chromium stack. Production rollout remains pending.

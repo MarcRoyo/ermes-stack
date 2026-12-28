@@ -200,3 +200,7 @@ The current model supports exploratory limit checks. Phase 3 still needs an immu
 ## Approved expectations
 
 [Financial approval](financial-plan-approval.md) checks current observations and pins the resource evidence in an immutable snapshot. Manual resources retain their unverified identity. Virtual partitions have no independently observed balance. See [monitoring readiness](financial-monitoring-readiness.md).
+
+## Observed resources
+
+[Observation reconciliation](financial-observations.md) reuses the approved resource and account keys. A limit is a planning choice. Observing the account requires a dated mark and allocating that capital to virtual goals requires separate confirmation.

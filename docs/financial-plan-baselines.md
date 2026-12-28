@@ -171,3 +171,7 @@ All results below refer to synthetic scope. Test names are in test_approval.py a
 | 39 | Actual financial observation readiness is assessed. | financial-monitoring-readiness.md matrix | Pass |
 | 40 | No deviation calculations or corrective actions are introduced. | Only strategy facts and frozen expectations exposed | Pass |
 | 41 | Architecture documentation is updated. | Five diagrams across three guides | Pass |
+
+## Monitoring references
+
+[Monitoring](financial-deviation-monitoring.md) resolves the owner and effective baseline for each completed close. Original and current selections are explicit comparisons within their horizons. Reports pin baseline identity and content. Replacement leaves those reports unchanged. Compare scope before interpreting differences across reports.
